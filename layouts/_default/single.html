@@ -12,11 +12,7 @@
 				       to an automatic excerpt. .RawSummary is that value from Hugo 0.169,
 				       which deprecates reading it through .Params. */ -}}
 				{{- $summary := "" -}}
-				{{- if ge hugo.Version "0.169.0" -}}
-					{{- $summary = .RawSummary -}}
-				{{- else -}}
-					{{- $summary = index .Params "summary" -}}
-				{{- end -}}
+				{{- if ge hugo.Version "0.169.0" }}{{ $summary = .RawSummary }}{{ else }}{{ $summary = .Params.summary }}{{ end }}
 				{{ with $summary }}
 					<div class="summary">
 						{{ . | plainify | markdownify }}

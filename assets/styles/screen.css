@@ -516,104 +516,32 @@ body > footer {
 /* ----------------------------------------------------------
    color schemes & theme variants
    ---------------------------------------------------------- */
-/* Each palette sets a --light-* and a --dark-* half; the block after them
-   points the live names at one half. light-dark() would be shorter but only
-   takes whole colors, and these are bare HSL channels, so that
-   hsl(var(--page-color) / 0.95) can add its own alpha. */
-:root {
-	--light-theme-icon:          '◑';
-	--light-page-color:          210 100% 93%;
-	--light-text-color:          240 19% 16%;
-	--light-hyperlink-color:     240 19% 16%;
-	--light-accent-color:        240 100% 50%;
-	--light-text-color-inverted: 0 0% 100%;
+/* --light and --dark work as switches: `initial` lets the fallback in
+   var(--light, …) through, an empty value drops it. light-dark() would be
+   shorter but takes whole colors only, and these are bare HSL channels. */
+:root { --light: initial; --dark: ; }
 
-	--dark-theme-icon:           '◐';
-	--dark-page-color:           0 0% 13%;
-	--dark-text-color:           0 0% 80%;
-	--dark-hyperlink-color:      0 0% 80%;
-	--dark-accent-color:         307 71% 47%;
-	--dark-text-color-inverted:  0 0% 8%;
-}
-
-.theme--peach {
-	--light-page-color:          333 100% 91%;
-	--light-text-color:          0 0% 0%;
-	--light-hyperlink-color:     0 0% 0%;
-	--light-accent-color:        240 100% 50%;
-	--light-text-color-inverted: 0 0% 100%;
-
-	--dark-page-color:           0 0% 8%;
-	--dark-text-color:           333 100% 91%;
-	--dark-hyperlink-color:      333 100% 91%;
-	--dark-accent-color:         4 90% 72%;
-	--dark-text-color-inverted:  0 0% 8%;
-}
-
-.theme--retro {
-	--light-page-color:          23 12% 87%;
-	--light-text-color:          0 100% 8%;
-	--light-hyperlink-color:     0 100% 8%;
-	--light-accent-color:        354 73% 43%;
-	--light-text-color-inverted: 41 42% 55%;
-
-	--dark-page-color:           0 100% 8%;
-	--dark-text-color:           41 42% 55%;
-	--dark-hyperlink-color:      41 42% 55%;
-	--dark-accent-color:         354 73% 43%;
-	--dark-text-color-inverted:  0 0% 0%;
-}
-
-/* light, by default or pinned. Theme classes are listed too because a
-   variable resolves on the element that declares it. */
-:root,
-[class*='theme--'],
-.scheme--light {
-	--theme-icon:          var(--light-theme-icon);
-	--page-color:          var(--light-page-color);
-	--text-color:          var(--light-text-color);
-	--hyperlink-color:     var(--light-hyperlink-color);
-	--accent-color:        var(--light-accent-color);
-	--text-color-inverted: var(--light-text-color-inverted);
-
-	--blend-mode:   multiply;
-	--blend-filter: none;
-}
-
-/* dark, by preference. Keep in step with .scheme--dark below. */
 @media (prefers-color-scheme: dark) {
-	:where(:root, [class*='theme--']):not(.scheme--light) {
-		--theme-icon:          var(--dark-theme-icon);
-		--page-color:          var(--dark-page-color);
-		--text-color:          var(--dark-text-color);
-		--hyperlink-color:     var(--dark-hyperlink-color);
-		--accent-color:        var(--dark-accent-color);
-		--text-color-inverted: var(--dark-text-color-inverted);
-
-		--blend-mode:   screen;
-		--blend-filter: invert(100);
-	}
+	:root { --light: ; --dark: initial; }
 }
 
-/* `:root` sets `color-scheme: light dark` for the browser's own UI; these
-   two classes pin it, and the palette, to one or the other. */
-.scheme--light { color-scheme: light; }
+:root,
+[class*='scheme--'] { /* the theme button previews the next scheme */
+	--theme-icon:          var(--light, '◑') var(--dark, '◐');
+	--page-color:          var(--light, 210 100% 93%) var(--dark, 0 0% 13%);
+	--text-color:          var(--light, 240 19% 16%)  var(--dark, 0 0% 80%);
+	--hyperlink-color:     var(--light, 240 19% 16%)  var(--dark, 0 0% 80%);
+	--accent-color:        var(--light, 240 100% 50%) var(--dark, 307 71% 47%);
+	--text-color-inverted: var(--light, 0 0% 100%)    var(--dark, 0 0% 8%);
 
-.scheme--dark {
-	color-scheme: dark;
-
-	--theme-icon:          var(--dark-theme-icon);
-	--page-color:          var(--dark-page-color);
-	--text-color:          var(--dark-text-color);
-	--hyperlink-color:     var(--dark-hyperlink-color);
-	--accent-color:        var(--dark-accent-color);
-	--text-color-inverted: var(--dark-text-color-inverted);
-
-	--blend-mode:   screen;
-	--blend-filter: invert(100);
+	--blend-mode:   var(--light, multiply) var(--dark, screen);
+	--blend-filter: var(--light, none)     var(--dark, invert(100));
 }
 
-/* single-scheme palettes: set the live names, after the switch */
+/* These two classes pin the scheme to one or the other. */
+.scheme--light { color-scheme: light; --light: initial; --dark: ; }
+.scheme--dark  { color-scheme: dark;  --light: ; --dark: initial; }
+
 .theme--gray {
 	--theme-icon:          '↓';
 	--page-color:          0 0% 80%;
@@ -630,6 +558,22 @@ body > footer {
 	--hyperlink-color:     0 0% 100%;
 	--accent-color:        60 100% 50%;
 	--text-color-inverted: 240 100% 50%;
+}
+
+.theme--peach {
+	--page-color:          var(--light, 333 100% 91%)  var(--dark, 0 0% 8%);
+	--text-color:          var(--light, 0 0% 0%)       var(--dark, 333 100% 91%);
+	--hyperlink-color:     var(--light, 0 0% 0%)       var(--dark, 333 100% 91%);
+	--accent-color:        var(--light, 240 100% 50%)  var(--dark, 4 90% 72%);
+	--text-color-inverted: var(--light, 0 0% 100%)     var(--dark, 0 0% 8%);
+}
+
+.theme--retro {
+	--page-color:          var(--light, 23 12% 87%)    var(--dark, 0 100% 8%);
+	--text-color:          var(--light, 0 100% 8%)     var(--dark, 41 42% 55%);
+	--hyperlink-color:     var(--light, 0 100% 8%)     var(--dark, 41 42% 55%);
+	--accent-color:        354 73% 43%;
+	--text-color-inverted: var(--light, 41 42% 55%)    var(--dark, 0 0% 0%);
 }
 
 /* ----------------------------------------------------------

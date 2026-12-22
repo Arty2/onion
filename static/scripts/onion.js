@@ -139,20 +139,11 @@ document.querySelectorAll('.gallery:not(.gallery--grid)').forEach(function(galle
 
 	const isSlides = gallery.dataset.gallery === 'slides';
 	const isStacked = gallery.dataset.gallery === 'stacked';
-	const isContact = gallery.dataset.gallery === 'contact';
 	const caption = controls.querySelector('.gallery__caption');
 	const counter = controls.querySelector('.gallery__counter');
 	let current = 0;
 	let z = figures.length;
 	let heading = null; // the slide a click is scrolling to, until it arrives
-
-	// a fresh jitter at every step, so the pile feels handled
-	const shuffle = function() {
-		figures.forEach(function(figure) {
-			figure.style.setProperty('--x', Math.random().toFixed(3));
-			figure.style.setProperty('--y', Math.random().toFixed(3));
-		});
-	};
 
 	const select = function(index) {
 		current = index;
@@ -162,7 +153,11 @@ document.querySelectorAll('.gallery:not(.gallery--grid)').forEach(function(galle
 		counter.textContent = (index + 1) + '/' + figures.length;
 		if (isStacked) {
 			figures[index].style.zIndex = ++z;
-			shuffle();
+			// a fresh jitter at every step, so the pile feels handled
+			figures.forEach(function(figure) {
+				figure.style.setProperty('--x', Math.random().toFixed(3));
+				figure.style.setProperty('--y', Math.random().toFixed(3));
+			});
 		}
 	};
 
@@ -197,8 +192,7 @@ document.querySelectorAll('.gallery:not(.gallery--grid)').forEach(function(galle
 		items.addEventListener('scroll', function() {
 			clearTimeout(settled);
 			settled = setTimeout(function() {
-				const offset = Math.abs(items.scrollLeft);
-				const index = Math.round(offset / items.clientWidth);
+				const index = Math.round(items.scrollLeft / items.clientWidth);
 				// a slow smooth scroll can pause here on its way: not a swipe
 				if (heading !== null && index !== heading) return;
 				heading = null;
@@ -224,7 +218,7 @@ document.querySelectorAll('.gallery:not(.gallery--grid)').forEach(function(galle
 				}
 				select(index);
 				// a long sheet may have pushed the enlarged image out of view
-				if (isContact) figures[index].scrollIntoView({ block: 'nearest' });
+				if (!isStacked) figures[index].scrollIntoView({ block: 'nearest' });
 			}
 			else if (!linked) {
 				go(current + 1);
@@ -251,13 +245,9 @@ document.querySelectorAll('.gallery:not(.gallery--grid)').forEach(function(galle
 		});
 	}
 
-	if (isContact) {
-		const ratios = figures.map(function(figure) {
-			const img = figure.querySelector('img');
-			return img ? img.getAttribute('width') / img.getAttribute('height') : NaN;
-		}).filter((ratio) => ratio > 0 && isFinite(ratio));
-		if (ratios.length) gallery.style.setProperty('--ratio', Math.min(...ratios));
-	}
+	// the narrowest image sets the height kept free above a contact sheet
+	const ratios = Array.from(items.querySelectorAll('img[width][height]'), (img) => img.getAttribute('width') / img.getAttribute('height'));
+	if (ratios.length) gallery.style.setProperty('--ratio', Math.min(...ratios));
 
 	// room for the widest count, or the chevron shifts between 9/10 and 10/10
 	counter.style.minWidth = (String(figures.length).length * 2 + 1) + 'ch';

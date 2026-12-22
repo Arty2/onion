@@ -4,7 +4,6 @@
 {{- if and (not $url.IsAbs) $url.Path -}}
 	{{- with .Page.GetPage $url.Path }}
 		{{ $link = .RelPermalink }}
-		{{- with $url.RawQuery }}{{ $link = printf "%s?%s" $link . }}{{ end -}}
 		{{- with $url.Fragment }}{{ $link = printf "%s#%s" $link . }}{{ end -}}
 	{{ end }}
 {{- end -}}
