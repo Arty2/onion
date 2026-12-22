@@ -17,6 +17,7 @@ and exits cleanly if not.
 | `pull-theme-submodule.bat`   | Update the theme when installed as a submodule.   |
 | `pull-theme-subtree.bat`     | Update the theme when installed as a subtree.     |
 | `push-theme-subtree.bat`     | Push local theme changes back upstream (subtree). |
+| `subset-fonts.sh`            | Split the text fonts by script into `static/fonts`. |
 | `screenshot.sh`              | Capture `images/screenshot.png` (1500x1000) and `images/tn.png` (900x600) via Playwright. Required dimensions for Hugo Themes gallery submission. |
 
 ## Third-party content

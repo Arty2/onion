@@ -3,13 +3,13 @@
 <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ if .IsPage }}{{ .Summary }}{{ else }}{{ with site.Params.description }}{{ . }}{{ else }}{{ with site.Params.author.description }}{{ . }}{{ end }}{{ end }}{{ end }}{{ end }}">
 
 <!-- preload essential fonts -->
-{{- if not (in site.Params.theme ",mod--font-local") -}}
-{{- if in site.Params.theme "mod--font-sans" }}
-<link rel="preload" href="{{ "/fonts/AlegreyaSans-Regular.woff2" | relURL }}" as="font" type="font/woff2" crossorigin/>
-{{- else -}}
-<link rel="preload" href="{{ "/fonts/Alegreya-Regular.woff2" | relURL }}" as="font" type="font/woff2" crossorigin/>
+{{- if not (in site.Params.theme "mod--font-local") -}}
+{{- $textFont := cond (in site.Params.theme "mod--font-sans") "AlegreyaSans" "Alegreya" -}}
+{{- $fonts := slice (print $textFont "-Regular-latin") "FantasqueSansMono-Regular-latin" -}}
+{{- if eq site.Language.Lang "el" }}{{ $fonts = $fonts | append (print $textFont "-Regular-greek") "FantasqueSansMono-Regular-greek" }}{{ end -}}
+{{- range $fonts }}
+<link rel="preload" href="{{ printf "/fonts/%s.woff2" . | relURL }}" as="font" type="font/woff2" crossorigin/>
 {{- end }}
-<link rel="preload" href="{{ "/fonts/FantasqueSansMono-Regular.woff2" | relURL }}" as="font" type="font/woff2" crossorigin/>
 {{- end }}
 
 <!-- core stylesheet: minified + fingerprinted asset pipeline -->
