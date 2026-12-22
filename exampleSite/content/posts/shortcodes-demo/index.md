@@ -17,23 +17,43 @@ is available, and the base64 placeholder trick for JPEGs.
 
 {{< figure src="gallery/a.png" title="A figure" caption="With a caption." attr="credit" attrlink="https://example.org/" >}}
 
-## gallery (directory mode)
+## gallery
 
-Passing `dir=` generates a pile of thumbnails from the matching bundle
-directory. Click one on the live site to cycle.
+Nested `figure` shortcodes, or every image in a bundle folder with `dir=`.
+With no `mode`, images sit in a two-column grid.
 
-{{< gallery dir="gallery" class="pile" />}}
-
-## gallery (inner mode)
-
-Without `dir=`, the shortcode renders any nested `figure` shortcodes inside
-a `<div class="gallery">` wrapper.
-
-{{< gallery class="row" >}}
+{{< gallery >}}
 {{< figure src="gallery/a.png" caption="Alpha" >}}
 {{< figure src="gallery/b.png" caption="Bravo" >}}
 {{< figure src="gallery/c.png" caption="Charlie" >}}
 {{< /gallery >}}
+
+### One by one
+
+`mode="slides"`: previous / next, arrow keys, or swipe.
+
+{{< gallery mode="slides" >}}
+{{< figure src="gallery/a.png" caption="Alpha" >}}
+{{< figure src="gallery/b.png" caption="Bravo" >}}
+{{< figure src="gallery/c.png" caption="Charlie" >}}
+{{< /gallery >}}
+
+### Stacked
+
+`mode="stacked"`: a pile. Click the top image, or the arrows, for the next.
+
+{{< gallery mode="stacked" >}}
+{{< figure src="gallery/a.png" caption="Alpha" >}}
+{{< figure src="gallery/b.png" caption="Bravo" >}}
+{{< figure src="gallery/c.png" caption="Charlie" >}}
+{{< /gallery >}}
+
+### Contact sheet
+
+`mode="contact"`, here filled with `dir="gallery"`. Click an image to
+enlarge it.
+
+{{< gallery mode="contact" dir="gallery" />}}
 
 ## dailymotion
 

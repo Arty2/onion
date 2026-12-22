@@ -2792,125 +2792,171 @@ body .sl-overlay {
 
 /* ----------------------------------------------------------
    gallery
+   modes: grid (default), slides, stacked, contact
+
+   The grid is the base for all of them. slides and contact only apply on
+   screen; the pile and the shared caption bar also need scripting, since
+   without it covered images and captions would be out of reach.
    ---------------------------------------------------------- */
 .gallery {
+	--gallery-height: 70vh;
+
 	position: relative;
 	margin: var(--gutter) auto;
 
-	column-count: 2;
-	column-gap: var(--gutter);
-	counter-reset: items;
+	& .gallery__items {
+		margin: 0;
+		column-count: 2;
+		column-gap: var(--gutter);
+	}
 
 	& figure {
-		counter-increment: items;
-
-		transition: transform .3s;
-
-		&:first-child { z-index: 1; }
+		/* below, not above: only the first column would keep a top margin */
+		margin: 0 0 var(--gutter);
+		break-inside: avoid;
 	}
 
 	& img {
 		width: 100%;
 		margin: 0 auto;
 
-		cursor: pointer;
 		mix-blend-mode: normal;
-
-		transform-origin: center;
-		transition: transform .3s 1s;
-
-		&:hover { transition-delay: 0s; }
 	}
 
-	&:is(.spread, .shuffled) {
+	& .gallery__controls {
+		display: flex;
+		align-items: baseline;
+		gap: calc(var(--baseline) / 2);
+		margin: calc(var(--baseline) / 2) 0 0;
+
+		font-size: var(--s-1);
+
+		&[hidden] { display: none; }
+	}
+
+	& .gallery__caption {
+		flex: 1;
+		min-width: 0;
+		margin: 0;
+
+		& p { margin: 0; text-indent: 0; }
+	}
+
+	& .gallery__counter {
+		margin-inline-start: auto;
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+	}
+
+	&.no-caption :is(figcaption, .gallery__caption) { visibility: hidden; }
+}
+
+@media screen {
+	.gallery--slides .gallery__items {
 		position: relative;
-		margin: calc(2*var(--gutter)) auto;
-		columns: initial;
+		display: flex;
+		align-items: center;
+		columns: auto;
+		gap: 0; /* or the strip drifts from one-width-per-image */
 
-		&::after {
-			content: attr(data-current) '/' counter(items);
-			display: block;
-			position: absolute;
-			top: calc(-1.5 * var(--gutter));
-			right: 0;
-
-			font-size: var(--s-2);
-		}
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
 
 		& figure {
-			& img {
-				max-height: var(--gallery-height);
-				width: auto;
-
-				outline: 1px solid hsl(var(--text-color) / 0.2);
-			}
-
-			&:hover img { opacity: 0.9; }
-
-			&.top {
-				top: -1em;
-				left: -1rem;
-
-				/*background: hsl(var(--page-color));*/
-				cursor: e-resize;
-
-				transform: none;
-
-				& img {
-					box-shadow: 0 4px 12px 4px hsl(var(--shadow-color));
-					opacity: 1;
-				}
-
-				& figcaption { opacity: 1; }
-			}
+			flex: 0 0 100%;
+			min-width: 0;
+			margin: 0;
+			scroll-snap-align: start;
+			scroll-snap-stop: always;
 		}
 
-		& figcaption {
-			position: absolute;
-			top: calc(-1.5 * var(--gutter));
-			left: 0;
-			margin: 0;
-
-			opacity: 0;
-			transition: all .3s;
+		& img {
+			width: auto;
+			max-height: var(--gallery-height);
 		}
 	}
 
-	&.shuffled {
-		--gallery-height: 70vh;
-
-		height: var(--gallery-height);
-
-		& figure {
-			position: absolute;
-			top:  calc(0.5rem * var(--index) * var(--rand-z));
-			left: calc(0.5rem * var(--index) * var(--rand-z));
-			margin: 0;
-
-			transform-origin: top left;
-			transition: all .3s;
-		}
-	}
-
-	&.spread {
-		width: calc(100% - 10%);
+	.gallery--contact .gallery__items {
+		width: 90%;
+		margin: calc(2 * var(--gutter)) auto;
+		columns: auto;
 
 		& figure {
 			position: relative;
 			display: inline-block;
 			width: 30%;
+			margin: 0;
 			margin-inline-end: -10%;
-			transform: rotate(2deg);
 
-			&:hover,
-			&.top {
+			transform: rotate(2deg);
+			transition: transform .3s;
+
+			&:is(:hover, :focus-within, .current) {
 				transform: scale(1.1);
-				z-index: 100;
+				z-index: 2;
 			}
+
+			&:is(:hover, :focus-within) { z-index: 3; }
 		}
+
+		& img {
+			cursor: pointer;
+			outline: 1px solid hsl(var(--text-color) / 0.2);
+		}
+
+		& .current img { box-shadow: 0 4px 12px 4px hsl(var(--shadow-color)); }
+	}
+}
+
+@media screen and (scripting: enabled) {
+	/* the caption bar shows the current one; these stay for screen readers */
+	.gallery:not(.gallery--grid):has(.gallery__controls:not([hidden])) figcaption {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: 0;
+
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 
-	&.no-caption figcaption { visibility: hidden; }
+	/* one shared grid cell: the pile is as tall as its tallest image */
+	.gallery--stacked .gallery__items {
+		--spread: 2.5rem;
+
+		display: grid;
+		columns: auto;
+		padding: 0 var(--spread) var(--spread) 0;
+		isolation: isolate;
+
+		& figure {
+			position: relative;
+			grid-area: 1 / 1;
+			justify-self: start;
+			margin: 0;
+
+			transform: translate(calc(var(--spread) * var(--x, 0)), calc(var(--spread) * var(--y, 0)));
+			transition: transform .3s;
+
+			&.current { transform: none; }
+		}
+
+		& img {
+			width: auto;
+			max-height: var(--gallery-height);
+
+			cursor: pointer;
+			outline: 1px solid hsl(var(--text-color) / 0.2);
+		}
+
+		& .current img { box-shadow: 0 4px 12px 4px hsl(var(--shadow-color)); }
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.gallery figure { transition: none !important; }
 }
 
 /* ----------------------------------------------------------

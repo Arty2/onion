@@ -36,7 +36,7 @@ An experimental theme for the [Hugo](https://gohugo.io/) static site generator. 
 - Per-page custom CSS and JavaScript.
 - Social media icons in the footer (also available as a shortcode).
 - Open Graph and schema.org metadata.
-- Image gallery (pile of images).
+- Image galleries: grid, one by one, stacked pile, or contact sheet.
 - Disqus comments via the built-in Hugo template.
 - Google Analytics via the built-in Hugo template.
 - [Microformats](https://microformats.org/wiki/what-are-microformats)-friendly markup.
@@ -179,6 +179,31 @@ The shortcode walks `site.Taxonomies.tags` by default and renders one button per
 ```
 
 **Noscript fallback:** without JavaScript the bar still renders, with each taxon showing its post count (e.g. `tag (12)`). The reset button is hidden in this mode.
+
+
+## Image gallery
+
+```hugo
+{{< gallery mode="slides" >}}
+  {{< figure src="one.jpg" caption="One" >}}
+  {{< figure src="two.jpg" caption="Two" link="two.jpg" >}}
+{{< /gallery >}}
+
+{{< gallery mode="contact" dir="photos" />}}
+```
+
+| `mode`    | Look                                                             | Older class name   |
+| --------- | ---------------------------------------------------------------- | ------------------ |
+| (none)    | Two-column grid                                                  | —                  |
+| `slides`  | One image at a time: previous / next, arrow keys, swipe          | —                  |
+| `stacked` | Overlapping pile; clicking brings the next image to the top      | `shuffled`, `pile` |
+| `contact` | Contact sheet of overlapping thumbnails, the current one enlarged | `spread`           |
+
+The older names still work in `class`. All modes but the grid share a bar with the current caption and a counter. `dir` uses every image in a folder of the page bundle, each linked to its original; captions come from the file names, or from `title` in the page's `resources` front matter. `class="no-caption"` hides captions.
+
+An image with a `link` to itself opens in the lightbox. In a pile, that applies to the top image: use the arrows to move on.
+
+Without JavaScript `slides` still scrolls, and a pile is shown as a grid. All modes print as a grid.
 
 
 ## Image modifiers
@@ -366,7 +391,7 @@ No core functionality depends on JavaScript being enabled; every JS feature has 
 
 | Script | Purpose | Load strategy |
 | --- | --- | --- |
-| `onion.js` | Theme toggle, gadget scroller, piled image galleries | always, `async` |
+| `onion.js` | Theme toggle, gadget scroller, image galleries | always, `async` |
 | `fuse.basic.min.js` + `askolonion.js` | Client-side search | only on pages that include the `{{< search >}}` partial |
 | `simple-lightbox` | Image lightbox | injected by `onion.js` only if the page contains image links |
 | `model-viewer.min.js` | 3-D model viewer | injected by `partials/scripts.html` only on pages that use `{{< model-viewer >}}` |

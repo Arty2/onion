@@ -127,81 +127,107 @@ Gadget #themer behavior
 })();
 
 /*--------------------------------------------------------------
-Piled image galleries
-inspired from https://viewfromthisside.superhi.com/
+Image galleries: slides, stacked and contact share the controls,
+caption and counter; only what "make current" looks like differs.
+The pile is inspired from https://viewfromthisside.superhi.com/
 --------------------------------------------------------------*/
+document.querySelectorAll('.gallery:not(.gallery--grid)').forEach(function(gallery) {
+	const items = gallery.querySelector('.gallery__items');
+	const controls = gallery.querySelector('.gallery__controls');
+	const figures = Array.from(gallery.querySelectorAll('figure'));
+	if (!items || !controls || figures.length < 2) return;
 
-(function(){
-	const galleries = document.querySelectorAll('div.gallery');
-	galleries.forEach(function(element){
-		let index_current = 0;
-		let index = 0;
-		let z = 1;
+	const isSlides = gallery.dataset.gallery === 'slides';
+	const isStacked = gallery.dataset.gallery === 'stacked';
+	const caption = controls.querySelector('.gallery__caption');
+	const counter = controls.querySelector('.gallery__counter');
+	let current = 0;
+	let z = figures.length;
 
-		const figures = element.querySelectorAll('figure');
-
+	// a fresh jitter at every step, so the pile feels handled
+	const shuffle = function() {
 		figures.forEach(function(figure) {
-			figure.setAttribute('data-index', index);
-			index = index + 1;
+			figure.style.setProperty('--x', Math.random().toFixed(3));
+			figure.style.setProperty('--y', Math.random().toFixed(3));
 		});
+	};
 
-		const slideAnimation = function() {
-			index = 0;
-			figures.forEach(function(figure) {
-				const x = Math.floor(Math.random() * 3);
-				const y = Math.floor(Math.random() * 3);
-				const z = Math.random() * 2;
+	const select = function(index) {
+		current = index;
+		figures.forEach((figure, i) => figure.classList.toggle('current', i === index));
+		const text = figures[index].querySelector('figcaption');
+		caption.innerHTML = text ? text.innerHTML : '';
+		counter.textContent = (index + 1) + '/' + figures.length;
+		if (isStacked) {
+			figures[index].style.zIndex = ++z;
+			shuffle();
+		}
+	};
 
-				figure.style.setProperty('--rand-x', 0);
-				figure.style.setProperty('--rand-y', 0);
-				figure.style.setProperty('--rand-z', z);
-				figure.style.setProperty('--index', index);
-				index = index + 1;
+	const go = function(index) {
+		const wraps = index < 0 || index >= figures.length;
+		index = (index + figures.length) % figures.length;
+		select(index);
+		if (isSlides) {
+			const still = wraps || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			items.scrollTo({
+				left: figures[index].offsetLeft - figures[0].offsetLeft,
+				behavior: still ? 'instant' : 'smooth'
 			});
-		};
+		}
+	};
 
-		// update gallery with current index
-		element.setAttribute('data-current', 1);
+	controls.querySelector('.gallery__previous').addEventListener('click', () => go(current - 1));
+	controls.querySelector('.gallery__next').addEventListener('click', () => go(current + 1));
 
-		// add class to top figure (once)
-		element.querySelector('figure:first-child').classList.add('top');
-
-		// on click show next slide, or clicked slide if not on top
-		figures.forEach(function(figure) {
-			figure.addEventListener('click', function () {
-				index = figure.getAttribute('data-index');
-				z = z + 1;
-
-				// console.log(index,index_current,figures.length);
-				if ( index == index_current ) {
-					if (index_current*1 + 1 > figures.length - 1) { index_current = 0;	}
-					else { index_current = index_current*1 + 1; }
-
-					figures[index_current].style.zIndex = z;
-				}
-				else {
-					figures[index].style.zIndex = z;
-					index_current = index;
-				}
-
-				// add class to current figure, remove from all others
-				figures.forEach(function(fig) {
-					fig.classList.remove('top');
-				});
-				figures[index_current].classList.add('top');
-
-				// update gallery with current index
-				this.parentNode.setAttribute('data-current', index_current*1 + 1);
-
-				// animate
-				slideAnimation();
-			});
-		});
-
-		//animate
-		slideAnimation();
+	gallery.addEventListener('keydown', function(event) {
+		if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+		if (document.querySelector('.sl-wrapper')) return; // the open lightbox has its own
+		event.preventDefault();
+		go(current + (event.key === 'ArrowRight' ? 1 : -1));
 	});
-})();
+
+	if (isSlides) {
+		// follow swipes, once the strip has settled
+		let settled;
+		items.addEventListener('scroll', function() {
+			clearTimeout(settled);
+			settled = setTimeout(function() {
+				const offset = Math.abs(items.scrollLeft);
+				const index = Math.round(offset / items.clientWidth);
+				if (index !== current && figures[index]) select(index);
+			}, 120);
+		}, { passive: true });
+	}
+	else {
+		// Capture, to run before the lightbox: a linked image opens only when
+		// it is current in the pile, otherwise the click brings it to the top.
+		items.addEventListener('click', function(event) {
+			const index = figures.indexOf(event.target.closest('figure'));
+			if (index === -1) return;
+			const linked = event.target.closest('a');
+			if (index !== current) {
+				if (isStacked && linked) {
+					event.preventDefault();
+					event.stopPropagation();
+				}
+				select(index);
+			}
+			else if (!linked) {
+				go(current + 1);
+			}
+		}, true);
+		// keep the pile in step with keyboard focus
+		items.addEventListener('focusin', function(event) {
+			const index = figures.indexOf(event.target.closest('figure'));
+			if (index !== -1 && index !== current && event.target.matches(':focus-visible')) select(index);
+		});
+	}
+
+	controls.hidden = false;
+	select(0);
+});
 
 }); /* end DOM ready 
 ==============================================================*/
