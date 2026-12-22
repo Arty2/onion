@@ -41,7 +41,7 @@ An experimental theme for the [Hugo](https://gohugo.io/) static site generator. 
 - Google Analytics via the built-in Hugo template.
 - [Microformats](https://microformats.org/wiki/what-are-microformats)-friendly markup.
 - Native page prerender via [Speculation Rules](https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API).
-- Client-side search with [Fuse.js](https://fusejs.io/) (opt-in).
+- Client-side search with [Fuse.js](https://fusejs.io/) (opt-in: set `showSearch` and add the `outputs` and `outputFormats` of [`config.default.toml`](./config.default.toml), which publish the `feed.json` it looks through).
 
 
 ## Built-in shortcodes
@@ -104,6 +104,8 @@ Onion's parameter names overlap with the conventions used by [PaperMod](https://
 
 - `mod--newline`   — paragraph spacing instead of first-line indent
 - `mod--fullwidth` — forces full-width content (`--max-content: 100%`)
+
+The page is a CSS grid with named columns: `content`, `wide` (the text and a gutter on each side, used by covers), `before` and `after` (the margins) and `full`. Direct children of an article take any of them, e.g. `main > article > .cover { grid-column: full; }` for an edge-to-edge cover. The body text itself is normal flow in `content`. Margin notes are placed against the page, so don't put them inside an element with `position: relative`. Put screen-only rules in a site's `static/styles/custom.css`; print has no grid.
 
 **Font modifiers**:
 
@@ -377,7 +379,7 @@ publication:
 
 ## Bundled webfonts
 
-All fonts include Latin, Greek and Cyrillic ranges, and are served as WOFF2 only.
+All fonts include Latin, Greek and Cyrillic ranges, and are served as WOFF2 only. Each is split into a Latin, a Greek and an extended file, so that a page downloads only the scripts it uses; `tools/subset-fonts.sh` makes the files from the original fonts and lists their versions.
 
 - [Alegreya](https://www.huertatipografica.com/en/fonts/alegreya-ht-pro) (serif, default)
 - Alegreya Sans (sans-serif)
@@ -392,9 +394,10 @@ No core functionality depends on JavaScript being enabled; every JS feature has 
 | Script | Purpose | Load strategy |
 | --- | --- | --- |
 | `onion.js` | Theme toggle, gadget scroller, image galleries | always, `async` |
-| `fuse.basic.min.js` + `askolonion.js` | Client-side search | only on pages that include the `{{< search >}}` partial |
-| `simple-lightbox` | Image lightbox | injected by `onion.js` only if the page contains image links |
-| `model-viewer.min.js` | 3-D model viewer | injected by `partials/scripts.html` only on pages that use `{{< model-viewer >}}` |
+| `askolonion.js` | Client-side search | with `show_search`, deferred |
+| `fuse-7.5.0.basic.min.js` | Fuzzy matching for the search | imported by `askolonion.js` when the search is first used |
+| `simple-lightbox` 2.14.3 | Image lightbox | injected by `onion.js` only if the page contains image links |
+| `model-viewer.min.js` 4.4.0 | 3-D model viewer | injected by `partials/scripts.html` only on pages that use `{{< model-viewer >}}` |
 
 Prefetch/prerender is delegated to the browser via [Speculation Rules](https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API) — no JavaScript required.
 

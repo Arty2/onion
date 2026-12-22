@@ -31,7 +31,7 @@ enableRobotsTXT = true
   showShare     = false
   showAuthor    = true
   showSocial    = true
-  showSearch    = false
+  showSearch    = true
 
   [params.author]
     name        = "Jane Doe"
@@ -49,6 +49,11 @@ enableRobotsTXT = true
     ID      = ""
     Disable = false
 
+[outputs]
+  home = ["html", "rss", "json"]
+[outputFormats.JSON]
+  baseName = "feed"
+
 [markup.goldmark.renderer]
   unsafe = true
 
@@ -60,6 +65,7 @@ enableRobotsTXT = true
   superscript.enable = true
 
 [markup.goldmark.parser]
+  wrapStandAloneImageWithinParagraph = false
   [markup.goldmark.parser.attribute]
     block = true
     title = true

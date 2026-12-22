@@ -9,6 +9,8 @@
 {{- /* the markdown hook passes its own context, which has no Cover */ -}}
 {{- $isFeatured := and (reflect.IsMap .) .Cover -}}
 {{- $imgwidth := cond $isFeatured 1400 1200 -}}
+{{- $isPortrait := in (index $fragments 1) "author-image" -}}
+{{- if $isPortrait }}{{ $imgwidth = 320 }}{{ end -}}
 {{ with $.Title }}<figure>{{ end }}
 {{- with (or ((.Page.Resources.ByType "image").Get $src) ((resources.ByType "image").Get $src)) -}}
 	{{- if strings.HasSuffix $src ".svg" -}}
@@ -16,15 +18,27 @@
 	{{- else -}}
 		{{- /* Two-size responsive pipeline: a narrow variant for mobile,
 		       a wide variant at the configured imgwidth for desktop + HiDPI.
-		       GIFs skip resizing (golang/go#53364). */ -}}
-		{{- $isRaster := and (ne .MediaType.SubType "gif") (not (strings.HasSuffix $src ".svg")) -}}
+		       GIFs skip resizing (golang/go#53364), AVIFs too on
+		       older Hugos, which cannot convert them. */ -}}
+		{{- $isRaster := and (ne .MediaType.SubType "gif") (not (strings.HasSuffix $src ".svg")) (or (ne .MediaType.SubType "avif") (ge hugo.Version "0.172.0")) -}}
 		{{- $format := " webp" -}}
 		{{- $narrowW := 800 -}}
 		{{- if ge $imgwidth 1200 -}}{{ $narrowW = 800 }}{{- else -}}{{ $narrowW = div $imgwidth 2 }}{{- end -}}
+		{{- /* the column is 30rem, and a rem is 112% + 0.5vw; only covers and
+		       pages without a column show images wider than that */ -}}
+		{{- $fullwidth := in (print site.Params.Theme " " $.Page.Params.Theme) "mod--fullwidth" -}}
+		{{- $shown := cond (or $isFeatured $fullwidth) (printf "min(75vw, %dpx)" $imgwidth) "calc(540px + 15vw)" -}}
+		{{- /* resizing drops the note that says which way up a photo goes */ -}}
+		{{- $image := . -}}
+		{{- if in (slice "jpg" "jpeg") .MediaType.SubType }}{{ with .Meta }}{{ if gt .Orientation 1 }}{{ $image = $image | images.Filter images.AutoOrient }}{{ end }}{{ end }}{{ end -}}
+		{{- with $image -}}
 		{{- $wide := . -}}
 		{{- $narrow := "" -}}
 		{{- if and $isRaster (gt .Width $imgwidth) -}}
 			{{- $wide = .Resize (printf "%dx%s" $imgwidth $format) -}}
+		{{- else if and (in (slice "jpg" "jpeg" "png") .MediaType.SubType) (gt (len .Content) 40000) -}}
+			{{- /* small enough to show as is, but heavy: only change the format */ -}}
+			{{- with .Process $format }}{{ if lt (len .Content) (len $wide.Content) }}{{ $wide = . }}{{ end }}{{ end -}}
 		{{- end -}}
 		{{- if and $isRaster (gt .Width $narrowW) -}}
 			{{- $narrow = .Resize (printf "%dx%s" $narrowW $format) -}}
@@ -36,7 +50,7 @@
 		{{- end -}}
 		<img src="{{ $wide.RelPermalink }}"
 		{{ with $narrow }}srcset="{{ .RelPermalink }} {{ .Width }}w, {{ $wide.RelPermalink }} {{ $wide.Width }}w"
-		sizes="(max-width: 800px) 100vw, min(75vw, {{ $wide.Width }}px)"{{ end }}
+		sizes="{{ if $isPortrait }}120px{{ else }}(max-width: 800px) 100vw, {{ $shown }}{{ end }}"{{ end }}
 		width="{{ $wide.Width }}"
 		height="{{ $wide.Height }}"
 		{{ with $placeholder }}style="
@@ -51,6 +65,7 @@
 			{{- if $v }} {{ printf "%s=%q" $k ($v | htmlEscape) | safeHTMLAttr }}{{ end -}}
 		{{- end -}}
 		{{ if $isFeatured }} loading="eager" decoding="async" fetchpriority="high"{{ else }} loading="lazy" decoding="async"{{ end }} />
+		{{- end -}}
 	{{- end -}}
 {{- else -}}
 	<!-- external resource: emit as-is -->

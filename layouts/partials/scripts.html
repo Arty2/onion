@@ -1,4 +1,5 @@
-<script src="{{ "/scripts/onion.js" | relURL }}" async></script>
+{{- $js := resources.Get "/scripts/onion.js" | minify | fingerprint -}}
+<script src="{{ $js.RelPermalink }}" async></script>
 <!--
 	Speculation Rules (native prerender on hover/touch). Chrome 108+,
 	Edge 122+, Safari 17.2+. Firefox falls back gracefully to no prefetch,
@@ -20,6 +21,6 @@
 }
 </script>
 {{- if .Page.Store.Get "needs_model_viewer" }}
-<script src="{{ "/scripts/model-viewer.min.js" | relURL }}" type="module" defer></script>
+<script src="{{ "scripts/model-viewer.min.js" | relURL }}" type="module" defer></script>
 {{- end }}
 {{ template "_internal/google_analytics.html" . }}

@@ -1,19 +1,17 @@
-// static/scripts/askolonion/askolonion.js
+// assets/scripts/askolonion/askolonion.js
 /*--------------------------------------------------------------
 askolonion — Super fast, client side search for Hugo.io with Fusejs.io
 based on https://gist.github.com/cmod/5410eae147e4318164258742dd053993
 --------------------------------------------------------------*/
 
-if (typeof variable !== 'undefined') {
-	console.log('askolonion.js already loaded');
-} else {
-askolonion = function(){
+(function(){
+	// the site may live in a folder, so find Fuse next to this file
+	const base = new URL('.', document.currentScript.src).href;
 	var search__form = document.getElementById('search__form'); // search form
 	var search__input = document.getElementById('search__input'); // input box for search
 	// var search__button = document.getElementById('search__button'); // form submit button
 	var search__results = document.getElementById('search__results'); // targets the <ul>
 	var fuse; // holds our search engine
-	var search__focus = false; // check to true to make visible by default
 	var results_available = false; // did we get any search results?
 	var first_run = true; // allow us to delay loading json data unless search activated
 	var first = search__results.firstChild; // first child of search list
@@ -21,7 +19,7 @@ askolonion = function(){
 
 
 	search__form.classList.remove('noscript'); // JavaScript is active
-	search__form.setAttribute('data-focus', search__focus);
+	search__form.setAttribute('data-focus', 'false');
 
 	/*--------------------------------------------------------------
 	The main keyboard event listener running the show
@@ -30,8 +28,9 @@ askolonion = function(){
 		// console.log(event); // DEBUG
 		// if (event.ctrlKey && event.which === 191) {
 		// / (191) key to open search box
-		if (e.key === '/') {
-			search_toggle_focus(e); // toggle visibility of search box
+		if (e.key === '/' && !e.target.closest('input, textarea, select, [contenteditable]')) {
+			e.preventDefault(); // or it is typed into the box
+			search__input.focus();
 		}
 	});
 
@@ -42,8 +41,8 @@ askolonion = function(){
 		// console.log(e); // DEBUG
 		// Escape (27) to close search box
 		if (e.key == 'Escape') {
-				search__focus = true; // make sure toggle removes focus
-				search_toggle_focus(e);
+			e.preventDefault(); // required for Firefox
+			document.activeElement.blur(); // focusout closes the box
 		}
 
 		// ArrowDown (40)
@@ -69,12 +68,12 @@ askolonion = function(){
 
 		// Enter (13) to move to the first result, or go to result
 		if (e.key == 'Enter' || e.key == 'ArrowRight' ) {
-			e.preventDefault(); // stop form from being submitted	
-			if (results_available && document.activeElement == search__input) {
-				first.focus();
-			} else {
+			if (document.activeElement != search__input) {
 				e.preventDefault();
 				window.location.href = document.activeElement.href;
+			} else if (e.key == 'Enter') { // the right arrow moves the cursor
+				e.preventDefault(); // stop form from being submitted
+				if (results_available) { first.focus(); }
 			}
 		}
 
@@ -85,18 +84,13 @@ askolonion = function(){
 				search__input.focus();
 			}
 		}
-
-		// / (191) key to type when in the text area
-		if (e.key == '/') {
-			search__input.value = search__input.value + '/';
-			e.stopPropagation();
-		}
 	});
 
 	/*--------------------------------------------------------------
 	Load our json data and builds fuse.js search index
 	--------------------------------------------------------------*/
 	search__form.addEventListener('focusin', function(e) {
+		search__form.setAttribute('data-focus', 'true');
 		search_init(); // try to load the search index
 	});
 
@@ -113,68 +107,10 @@ askolonion = function(){
 	Remove focus on blur
 	--------------------------------------------------------------*/
 	search__form.addEventListener('focusout', function(e) {
-		if (e.relatedTarget === null) {
-			search_toggle_focus(e);
-		}
-		else if (e.relatedTarget.type === 'submit') {
-			e.stopPropagation();
+		if (!search__form.contains(e.relatedTarget)) {
+			search__form.setAttribute('data-focus', 'false');
 		}
 	});
-
-	/*--------------------------------------------------------------
-	Toggle focus UI of form
-	--------------------------------------------------------------*/
-	function search_toggle_focus(e) {
-		// order of operations is very important to keep focus where it should stay
-		if (!search__focus) {
-			search__form.setAttribute('data-focus', 'true');
-			search__input.focus(); // move focus to search box
-			search__focus = true;
-		}
-		else {
-			search__form.setAttribute('data-focus', 'false');
-			document.activeElement.blur(); // remove focus from search box
-			search__focus = false;
-			e.preventDefault(); // required for Firefox
-		}
-		// console.log(search__focus,e); // DEBUG
-	}
-
-	/*--------------------------------------------------------------
-	Fetch some json without jquery
-	--------------------------------------------------------------*/
-	function fetch_JSON(path, callback) {
-		var httpRequest = new XMLHttpRequest();
-		httpRequest.onreadystatechange = function() {
-			if (httpRequest.readyState === 4) {
-				if (httpRequest.status === 200) {
-					var data = JSON.parse(httpRequest.responseText);
-						if (callback) callback(data);
-				}
-			}
-		};
-		httpRequest.open('GET', path);
-		httpRequest.send();
-	}
-
-	/*--------------------------------------------------------------
-	Load script
-	based on https://stackoverflow.com/a/55451823
-	--------------------------------------------------------------*/
-	function load_script(url) {
-		return new Promise(function(resolve, reject) {
-			let script = document.createElement("script");
-			script.onerror = reject;
-			script.onload = resolve;
-			if (document.currentScript) {
-				document.currentScript.parentNode.insertBefore(script, document.currentScript);
-			}
-			else {
-				document.head.appendChild(script)
-			}
-			script.src = url;
-		});
-	}
 
 	/*--------------------------------------------------------------
 	Load our search index, only executed once
@@ -182,10 +118,15 @@ askolonion = function(){
 	--------------------------------------------------------------*/
 	function search_init() {
 		if (first_run) {
-			load_script(window.location.origin + '/scripts/askolonion/fuse.basic.min.js').then(() => {
-				search__input.value = ""; // reset default value
-				first_run = false; // let's never do this again
-				fetch_JSON(search__form.getAttribute('data-language-prefix') + '/feed.json', function(data){
+			first_run = false; // let's never do this again
+			if (search__input.value === search__input.defaultValue) search__input.value = ""; // "site:…", for when there is no JavaScript
+			Promise.all([
+				import(base + 'fuse-7.5.0.basic.min.js'),
+				fetch(search__form.getAttribute('data-feed')).then((response) => {
+					if (!response.ok) throw new Error('no feed.json, see the README');
+					return response.json();
+				})
+			]).then(([{ default: Fuse }, data]) => {
 					var options = { // fuse.js options; check fuse.js website for details
 						shouldSort: true,
 						location: 0,
@@ -208,9 +149,12 @@ askolonion = function(){
 					search__input.addEventListener('keyup', function(e) { // execute search as each character is typed
 						search_exec(this.value);
 					});
+					if (search__input.value) search_exec(search__input.value); // typed while loading
 					// console.log("feed.json loaded"); // DEBUG
-				});
-			}).catch((error) => { console.log('askolonion failed to load: ' + error); });
+			}).catch((error) => {
+				first_run = true; // try again the next time the box gets the focus
+				console.log('askolonion failed to load: ' + error);
+			});
 		}
 	}
 
@@ -220,7 +164,7 @@ askolonion = function(){
 	in the search box
 	--------------------------------------------------------------*/
 	function search_exec(term) {
-		let results = fuse.search(term); // the actual query being run using fuse.js
+		let results = term.trim() ? fuse.search(term) : []; // for an empty query Fuse lists everything
 		let search_items = ''; // our results bucket
 
 		if (results.length === 0) { // no results based on what was typed into the input box
@@ -247,5 +191,10 @@ askolonion = function(){
 			last = search__results.lastChild.firstElementChild; // last result container — used for checking against keyboard up/down location
 		}
 	}
-}();
-}
+
+	// focused before this script had loaded
+	if (search__form.contains(document.activeElement)) {
+		search__form.setAttribute('data-focus', 'true');
+		search_init();
+	}
+})();

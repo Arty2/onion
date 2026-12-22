@@ -24,7 +24,7 @@ jobs:
 
     name: hugo-${{ matrix.label }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
           fetch-depth: 0
@@ -46,8 +46,8 @@ jobs:
 
       - name: JS syntax check
         run: |
-          node --check static/scripts/onion.js
-          node --check static/scripts/askolonion/askolonion.js
+          node --check assets/scripts/onion.js
+          node --check assets/scripts/askolonion/askolonion.js
 
       - name: Build exampleSite
         working-directory: exampleSite
@@ -67,11 +67,11 @@ jobs:
       - name: HTML validate
         if: matrix.validate
         working-directory: exampleSite
-        run: npx --yes html-validate@^9 --config ../.github/html-validate.json "public/**/*.html"
+        run: npx --yes html-validate@^11 --config ../.github/html-validate.json "public/**/*.html"
 
       - name: Upload build artefact
         if: matrix.validate
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: exampleSite-public
           path: exampleSite/public

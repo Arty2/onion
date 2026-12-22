@@ -1,6 +1,6 @@
 <!-- layouts/partials/search.html -->
 <search>
-<form id="search__form" class="noscript" method="GET" action="https://duckduckgo.com/" data-language-prefix="{{ site.LanguagePrefix }}">
+<form id="search__form" class="noscript" method="GET" action="https://duckduckgo.com/" data-feed="{{ "feed.json" | relLangURL }}">
 	<div class="search__bar">
 		<input id="search__input" name="q" tabindex="0" autocomplete="off" {{ with site.BaseURL }}value="site:{{ . }} "{{ end }} placeholder="{{ i18n "search" }}"><!--
 		<label id="search__button" for="search__input" class="icon" type="button"><span>⌕</span></label> -->
@@ -8,4 +8,5 @@
 	<div id="search__results" class="articles-list"></div>
 </form>
 </search>
-<script src="{{ "/scripts/askolonion/askolonion.js" | relURL }}"></script>
+{{- $js := resources.Get "/scripts/askolonion/askolonion.js" | minify | fingerprint }}
+<script src="{{ $js.RelPermalink }}" defer></script>

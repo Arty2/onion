@@ -29,7 +29,7 @@
 		{{- with .Description }}
 			{{ . | markdownify | plainify  }}
 		{{- else }}
-			{{ .Summary | markdownify | plainify  }}
+			{{ .Summary | plainify  }}
 		{{- end -}}</p>
 		{{- with .Params.Rating }}
 			<div class="rating" data-rating="{{ . }}">{{ range seq (int . ) }}★{{ end }}</div>
