@@ -452,7 +452,6 @@ body {
 		/* static required for tooltip absolute-positioning to work */
 		position: static;
 		top: initial;
-		margin-bottom: var(--baseline);
 	}
 }
 
@@ -1572,13 +1571,8 @@ header aside,
 	main > article > header > aside {
 		grid-column: before;
 		place-self: start end;
+		margin-bottom: var(--baseline); /* when taller than the text */
 		position: relative; /* keeps the marks of its links beside it */
-	}
-
-	main > article > .entry-content > :nth-child(1 of :not(p:empty, aside:not(.secret))) {
-		&,
-		&:not(pre) > :first-child,
-		& > a:first-child > img { margin-top: 0; }
 	}
 
 	/* Notes can sit at any depth in the text, out of the grid's reach, and
@@ -1866,55 +1860,47 @@ sup[id^="fnref:"] a {
    article (page)
    ---------------------------------------------------------- */
 @media screen {
-	/* the gap above the footer is main's own margin */
-	main > :last-child { margin-bottom: 0; }
-	/* left behind by shortcodes; at the end it would add to that gap */
-	:is(main, .entry-content) > p:empty:last-child { margin: 0; }
-	body > footer > .inner > :first-child { margin-top: 0; }
-
 	main > article {
 		grid-column: full;
 		display: grid;
 		grid-template-columns: subgrid;
-		row-gap: var(--baseline);
-		margin-top: var(--baseline);
+		margin-bottom: 0;
 
 		/* the details then share a row with the text, beside it */
 		& > header { display: contents; }
 
-		/* margins do not collapse in a grid: the row gap replaces them */
+		/* margins do not collapse between grid items: each brings only the
+		   one above it */
 		& > *,
 		& > header > * {
 			grid-column: content;
-			margin-block: 0;
+			margin-block: var(--baseline) 0;
 		}
 
-		& > .cover {
-			grid-column: wide;
-			margin-bottom: 0;
-		}
+		& > .cover { grid-column: wide; margin-bottom: 0; }
 
 		& > header > .details {
 			&:not(:has(*)) { display: none; }
 
 			& :first-child { margin-top: 0; }
-		}
-
-		& > .entry-content > :last-child,
-		& > .entry-content > :last-child > img,
-		& > .entry-content > :last-child > a > img { margin-bottom: 0; }
-
-		/* the text starts at the top, also after an empty paragraph, inside a
-		   figure or quote or, where notes are out of flow, after a note */
-		& > .entry-content > :nth-child(1 of :not(p:empty)) {
-			&,
-			&:not(pre) > :first-child,
-			& > a:first-child > img { margin-top: 0; }
+			& > :last-child { margin-bottom: 0; }
 		}
 
 		/* .entry-content stays in normal flow, or loose text and links would each
 		   become a grid item, and every margin inside would add up */
+		& > .entry-content { margin-top: 0; }
 	}
+
+	/* One line above and below the text. As margins of empty blocks they
+	   collapse with whatever the text starts or ends with, at any depth. */
+	main > article > .entry-content::before,
+	main > article > .entry-content::after,
+	main:not(:has(> article))::after {
+		content: '';
+		display: block;
+		margin-top: var(--baseline);
+	}
+	body > footer > .inner > :first-child { margin-top: 0; }
 }
 
 /* ----------------------------------------------------------
