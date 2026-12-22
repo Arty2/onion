@@ -17,7 +17,7 @@
 		       a wide variant at the configured imgwidth for desktop + HiDPI.
 		       GIFs skip resizing (golang/go#53364). */ -}}
 		{{- $isRaster := and (ne .MediaType.SubType "gif") (not (strings.HasSuffix $src ".svg")) -}}
-		{{- $format := cond hugo.IsExtended " webp" "" -}}
+		{{- $format := " webp" -}}
 		{{- $narrowW := 800 -}}
 		{{- if ge $imgwidth 1200 -}}{{ $narrowW = 800 }}{{- else -}}{{ $narrowW = div $imgwidth 2 }}{{- end -}}
 		{{- $wide := . -}}
@@ -27,9 +27,6 @@
 		{{- end -}}
 		{{- if and $isRaster (gt .Width $narrowW) -}}
 			{{- $narrow = .Resize (printf "%dx%s" $narrowW $format) -}}
-		{{- end -}}
-		{{- if and (not hugo.IsExtended) (gt .Width $imgwidth) -}}
-			{{ warnf "Hugo Extended not detected; render-image.html is serving unconverted raster images." }}
 		{{- end -}}
 		{{- /* Opaque JPEGs get a tiny base64 placeholder as background */ -}}
 		{{- $placeholder := "" -}}

@@ -3,5 +3,5 @@
 
 module:
   hugoVersion:
-    min: "0.154.0"
+    min: "0.158.0"
     extended: false
