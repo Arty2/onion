@@ -197,13 +197,13 @@ The shortcode walks `site.Taxonomies.tags` by default and renders one button per
 | (none)    | Two-column grid                                                  | —                  |
 | `slides`  | One image at a time: previous / next, arrow keys, swipe          | —                  |
 | `stacked` | Overlapping pile; clicking brings the next image to the top      | `shuffled`, `pile` |
-| `contact` | Contact sheet of overlapping thumbnails, the current one enlarged | `spread`           |
+| `contact` | Current image on top, the others below as small square thumbnails | `spread`           |
 
-The older names still work in `class`. All modes but the grid share a bar with the current caption on the left and a counter between previous / next chevrons on the right. `dir` uses every image in a folder of the page bundle, each linked to its original; captions come from the file names, or from `title` in the page's `resources` front matter. `class="no-caption"` hides captions.
+The older names still work in `class`. All modes but the grid can be swiped left and right on a touch screen, and share a bar with the current caption on the left and a counter between previous / next chevrons on the right. `dir` uses every image in a folder of the page bundle, each linked to its original; captions come from the file names, or from `title` in the page's `resources` front matter. `class="no-caption"` hides captions.
 
-An image with a `link` to itself opens in the lightbox. In a pile, that applies to the top image: use the chevrons to move on.
+An image with a `link` to itself opens in the lightbox. In a pile or contact sheet, that applies to the current image; clicking another one brings it to the top first.
 
-Without JavaScript `slides` still scrolls, and a pile is shown as a grid. All modes print as a grid.
+Without JavaScript `slides` still scrolls, and piles and contact sheets are shown as a grid. All modes print as a grid.
 
 
 ## Image modifiers

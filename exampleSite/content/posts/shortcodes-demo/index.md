@@ -50,8 +50,8 @@ With no `mode`, images sit in a two-column grid.
 
 ### Contact sheet
 
-`mode="contact"`, here filled with `dir="gallery"`. Click an image to
-enlarge it.
+`mode="contact"`, here filled with `dir="gallery"`. Click a
+thumbnail to bring it to the top.
 
 {{< gallery mode="contact" dir="gallery" />}}
 

@@ -139,6 +139,7 @@ document.querySelectorAll('.gallery:not(.gallery--grid)').forEach(function(galle
 
 	const isSlides = gallery.dataset.gallery === 'slides';
 	const isStacked = gallery.dataset.gallery === 'stacked';
+	const isContact = gallery.dataset.gallery === 'contact';
 	const caption = controls.querySelector('.gallery__caption');
 	const counter = controls.querySelector('.gallery__counter');
 	let current = 0;
@@ -211,27 +212,51 @@ document.querySelectorAll('.gallery:not(.gallery--grid)').forEach(function(galle
 	}
 	else {
 		// Capture, to run before the lightbox: a linked image opens only when
-		// it is current in the pile, otherwise the click brings it to the top.
+		// it is current, otherwise the click brings it to the top.
 		items.addEventListener('click', function(event) {
 			const index = figures.indexOf(event.target.closest('figure'));
 			if (index === -1) return;
 			const linked = event.target.closest('a');
 			if (index !== current) {
-				if (isStacked && linked) {
+				if (linked) {
 					event.preventDefault();
 					event.stopPropagation();
 				}
 				select(index);
+				// a long sheet may have pushed the enlarged image out of view
+				if (isContact) figures[index].scrollIntoView({ block: 'nearest' });
 			}
 			else if (!linked) {
 				go(current + 1);
 			}
 		}, true);
+		// Swipes. The stylesheet leaves only vertical panning to the browser;
+		// when it takes a gesture over, pointercancel arrives, not pointerup.
+		let start = null;
+		items.addEventListener('pointerdown', function(event) {
+			start = event.pointerType !== 'mouse' && event.isPrimary ? { x: event.clientX, y: event.clientY } : null;
+		});
+		items.addEventListener('pointercancel', () => { start = null; });
+		items.addEventListener('pointerup', function(event) {
+			if (!start) return;
+			const dx = event.clientX - start.x;
+			const dy = event.clientY - start.y;
+			start = null;
+			if (Math.abs(dx) > 40 && Math.abs(dx) > 2 * Math.abs(dy)) go(current + (dx < 0 ? 1 : -1));
+		});
 		// keep the pile in step with keyboard focus
 		items.addEventListener('focusin', function(event) {
 			const index = figures.indexOf(event.target.closest('figure'));
 			if (index !== -1 && index !== current && event.target.matches(':focus-visible')) select(index);
 		});
+	}
+
+	if (isContact) {
+		const ratios = figures.map(function(figure) {
+			const img = figure.querySelector('img');
+			return img ? img.getAttribute('width') / img.getAttribute('height') : NaN;
+		}).filter((ratio) => ratio > 0 && isFinite(ratio));
+		if (ratios.length) gallery.style.setProperty('--ratio', Math.min(...ratios));
 	}
 
 	// room for the widest count, or the chevron shifts between 9/10 and 10/10

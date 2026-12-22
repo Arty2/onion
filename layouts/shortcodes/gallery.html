@@ -4,14 +4,14 @@
     mode="…"    (none)   two-column grid
                 slides   one by one: scroll-snap strip with previous / next
                 stacked  overlapping pile, the current image on top
-                contact  contact sheet: overlapping thumbnails, the current one enlarged
+                contact  contact sheet: the current image on top, small thumbnails below
     dir="…"     use every image in this page-bundle folder instead of
                 nested figure shortcodes
     class, style
 
   Every mode has the same markup; onion.js adds the controls. Without
   JavaScript, and on paper, `slides` scrolls or falls back to the grid and
-  `stacked` is a grid, so no image is ever unreachable.
+  `stacked` and `contact` are a grid, so no image is ever unreachable.
 */ -}}
 {{- $class := .Get "class" | default "" -}}
 {{- $mode := .Get "mode" | default "" -}}

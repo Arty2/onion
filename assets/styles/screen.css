@@ -2794,9 +2794,10 @@ body .sl-overlay {
    gallery
    modes: grid (default), slides, stacked, contact
 
-   The grid is the base for all of them. slides and contact only apply on
-   screen; the pile and the shared caption bar also need scripting, since
-   without it covered images and captions would be out of reach.
+   The grid is the base for all of them. slides only applies on
+   screen; the pile, the contact sheet and the shared caption bar also need
+   scripting, since without it covered or cropped images and captions would
+   be out of reach.
    ---------------------------------------------------------- */
 .gallery {
 	--gallery-height: 70vh;
@@ -2915,37 +2916,6 @@ body .sl-overlay {
 			max-height: var(--gallery-height);
 		}
 	}
-
-	.gallery--contact .gallery__items {
-		width: 90%;
-		margin: calc(2 * var(--gutter)) auto;
-		columns: auto;
-
-		& figure {
-			position: relative;
-			display: inline-block;
-			width: 30%;
-			margin: 0;
-			margin-inline-end: -10%;
-
-			transform: rotate(2deg);
-			transition: transform .3s;
-
-			&:is(:hover, :focus-within, .current) {
-				transform: scale(1.1);
-				z-index: 2;
-			}
-
-			&:is(:hover, :focus-within) { z-index: 3; }
-		}
-
-		& img {
-			cursor: pointer;
-			outline: 1px solid hsl(var(--text-color) / 0.2);
-		}
-
-		& .current img { box-shadow: 0 4px 12px 4px hsl(var(--shadow-color)); }
-	}
 }
 
 @media screen and (scripting: enabled) {
@@ -2960,6 +2930,9 @@ body .sl-overlay {
 		clip-path: inset(50%);
 		white-space: nowrap;
 	}
+
+	/* sideways swipes change the image, see onion.js; slides scrolls natively */
+	:is(.gallery--stacked, .gallery--contact) figure { touch-action: pan-y pinch-zoom; }
 
 	/* one shared grid cell: the pile is as tall as its tallest image */
 	.gallery--stacked .gallery__items {
@@ -2991,6 +2964,59 @@ body .sl-overlay {
 		}
 
 		& .current img { box-shadow: 0 4px 12px 4px hsl(var(--shadow-color)); }
+	}
+
+	/* the current image, its caption bar, then the others as a plain sheet */
+	.gallery--contact:has(.gallery__controls:not([hidden])) {
+		--thumb: 4rem;
+
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(var(--thumb), 1fr));
+		gap: calc(var(--gutter) / 4);
+
+		/* lets the bar sit between the figures */
+		& .gallery__items { display: contents; }
+
+		& .gallery__controls {
+			order: 1;
+			grid-column: 1 / -1;
+			margin: 0;
+		}
+
+		& figure {
+			order: 2;
+			margin: 0;
+		}
+
+		& img {
+			display: block;
+			aspect-ratio: 1;
+			object-fit: cover;
+
+			cursor: pointer;
+		}
+
+		& figure:not(.current):is(:hover, :focus-within) img {
+			outline: 2px solid hsl(var(--accent-color));
+		}
+
+		/* --ratio comes from the tallest image, so that the chevrons and the
+		   sheet stay put from one image to the next */
+		& .current {
+			order: 0;
+			grid-column: 1 / -1;
+			display: grid;
+			place-items: center;
+			width: 100%;
+			max-height: var(--gallery-height);
+			aspect-ratio: var(--ratio, 1.5);
+
+			& img {
+				width: auto;
+				max-height: var(--gallery-height);
+				aspect-ratio: auto;
+			}
+		}
 	}
 }
 
