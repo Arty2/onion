@@ -1118,7 +1118,9 @@ main form {
 }
 
 main p > img,
-main p > a > img {
+main p > a > img,
+main > img,
+main > article > .entry-content > img {
 	margin: var(--baseline) auto;
 }
 
@@ -1719,6 +1721,13 @@ header aside,
 		place-self: start end;
 		margin-bottom: var(--baseline); /* when taller than the text */
 		position: relative; /* keeps the marks of its links beside it */
+	}
+	/* without a column there is no margin to put them in */
+	.mod--fullwidth main > article > header > aside {
+		grid-column: content;
+		place-self: auto;
+		width: auto;
+		margin-bottom: 0;
 	}
 
 	/* Notes can sit at any depth in the text, out of the grid's reach, and

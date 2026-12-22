@@ -46,8 +46,8 @@ jobs:
 
       - name: JS syntax check
         run: |
-          node --check static/scripts/onion.js
-          node --check static/scripts/askolonion/askolonion.js
+          node --check assets/scripts/onion.js
+          node --check assets/scripts/askolonion/askolonion.js
 
       - name: Build exampleSite
         working-directory: exampleSite

@@ -1,4 +1,4 @@
-// static/scripts/askolonion/askolonion.js
+// assets/scripts/askolonion/askolonion.js
 /*--------------------------------------------------------------
 askolonion — Super fast, client side search for Hugo.io with Fusejs.io
 based on https://gist.github.com/cmod/5410eae147e4318164258742dd053993
@@ -113,23 +113,6 @@ based on https://gist.github.com/cmod/5410eae147e4318164258742dd053993
 	});
 
 	/*--------------------------------------------------------------
-	Fetch some json without jquery
-	--------------------------------------------------------------*/
-	function fetch_JSON(path, callback) {
-		var httpRequest = new XMLHttpRequest();
-		httpRequest.onreadystatechange = function() {
-			if (httpRequest.readyState === 4) {
-				if (httpRequest.status === 200) {
-					var data = JSON.parse(httpRequest.responseText);
-						if (callback) callback(data);
-				}
-			}
-		};
-		httpRequest.open('GET', path);
-		httpRequest.send();
-	}
-
-	/*--------------------------------------------------------------
 	Load our search index, only executed once
 	on first call of search box (Ctrl + /)
 	--------------------------------------------------------------*/
@@ -137,8 +120,13 @@ based on https://gist.github.com/cmod/5410eae147e4318164258742dd053993
 		if (first_run) {
 			first_run = false; // let's never do this again
 			search__input.value = ""; // reset default value
-			import(base + 'fuse.basic.min.js').then(({ default: Fuse }) => {
-				fetch_JSON(search__form.getAttribute('data-feed'), function(data){
+			Promise.all([
+				import(base + 'fuse-7.5.0.basic.min.js'),
+				fetch(search__form.getAttribute('data-feed')).then((response) => {
+					if (!response.ok) throw new Error('no feed.json, see the README');
+					return response.json();
+				})
+			]).then(([{ default: Fuse }, data]) => {
 					var options = { // fuse.js options; check fuse.js website for details
 						shouldSort: true,
 						location: 0,
@@ -163,8 +151,10 @@ based on https://gist.github.com/cmod/5410eae147e4318164258742dd053993
 					});
 					if (search__input.value) search_exec(search__input.value); // typed while loading
 					// console.log("feed.json loaded"); // DEBUG
-				});
-			}).catch((error) => { console.log('askolonion failed to load: ' + error); });
+			}).catch((error) => {
+				first_run = true; // try again the next time the box gets the focus
+				console.log('askolonion failed to load: ' + error);
+			});
 		}
 	}
 

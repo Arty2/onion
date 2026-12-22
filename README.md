@@ -41,7 +41,7 @@ An experimental theme for the [Hugo](https://gohugo.io/) static site generator. 
 - Google Analytics via the built-in Hugo template.
 - [Microformats](https://microformats.org/wiki/what-are-microformats)-friendly markup.
 - Native page prerender via [Speculation Rules](https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API).
-- Client-side search with [Fuse.js](https://fusejs.io/) (opt-in).
+- Client-side search with [Fuse.js](https://fusejs.io/) (opt-in: set `showSearch` and add the `outputs` and `outputFormats` of [`config.default.toml`](./config.default.toml), which publish the `feed.json` it looks through).
 
 
 ## Built-in shortcodes
@@ -395,7 +395,7 @@ No core functionality depends on JavaScript being enabled; every JS feature has 
 | --- | --- | --- |
 | `onion.js` | Theme toggle, gadget scroller, image galleries | always, `async` |
 | `askolonion.js` | Client-side search | with `show_search`, deferred |
-| `fuse.basic.min.js` 7.5.0 | Fuzzy matching for the search | imported by `askolonion.js` when the search is first used |
+| `fuse-7.5.0.basic.min.js` | Fuzzy matching for the search | imported by `askolonion.js` when the search is first used |
 | `simple-lightbox` 2.14.3 | Image lightbox | injected by `onion.js` only if the page contains image links |
 | `model-viewer.min.js` 4.4.0 | 3-D model viewer | injected by `partials/scripts.html` only on pages that use `{{< model-viewer >}}` |
 

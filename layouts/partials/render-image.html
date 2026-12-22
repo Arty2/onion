@@ -23,14 +23,19 @@
 		{{- $format := " webp" -}}
 		{{- $narrowW := 800 -}}
 		{{- if ge $imgwidth 1200 -}}{{ $narrowW = 800 }}{{- else -}}{{ $narrowW = div $imgwidth 2 }}{{- end -}}
-		{{- /* only covers, and pages without a column, show images wider than this */ -}}
+		{{- /* the column is 30rem, and a rem is 112% + 0.5vw; only covers and
+		       pages without a column show images wider than that */ -}}
 		{{- $fullwidth := in (print site.Params.Theme " " $.Page.Params.Theme) "mod--fullwidth" -}}
-		{{- $maxShown := cond (or $isFeatured $fullwidth) $imgwidth 800 -}}
+		{{- $shown := cond (or $isFeatured $fullwidth) (printf "min(75vw, %dpx)" $imgwidth) "calc(540px + 15vw)" -}}
+		{{- /* resizing drops the note that says which way up a photo goes */ -}}
+		{{- $image := . -}}
+		{{- if in (slice "jpg" "jpeg") .MediaType.SubType }}{{ with .Meta }}{{ if gt .Orientation 1 }}{{ $image = $image | images.Filter images.AutoOrient }}{{ end }}{{ end }}{{ end -}}
+		{{- with $image -}}
 		{{- $wide := . -}}
 		{{- $narrow := "" -}}
 		{{- if and $isRaster (gt .Width $imgwidth) -}}
 			{{- $wide = .Resize (printf "%dx%s" $imgwidth $format) -}}
-		{{- else if and $isRaster (gt (len .Content) 40000) -}}
+		{{- else if and (in (slice "jpg" "jpeg" "png") .MediaType.SubType) (gt (len .Content) 40000) -}}
 			{{- /* small enough to show as is, but heavy: only change the format */ -}}
 			{{- with .Process $format }}{{ if lt (len .Content) (len $wide.Content) }}{{ $wide = . }}{{ end }}{{ end -}}
 		{{- end -}}
@@ -44,7 +49,7 @@
 		{{- end -}}
 		<img src="{{ $wide.RelPermalink }}"
 		{{ with $narrow }}srcset="{{ .RelPermalink }} {{ .Width }}w, {{ $wide.RelPermalink }} {{ $wide.Width }}w"
-		sizes="{{ if $isPortrait }}120px{{ else }}(max-width: 800px) 100vw, min(75vw, {{ $maxShown }}px){{ end }}"{{ end }}
+		sizes="{{ if $isPortrait }}120px{{ else }}(max-width: 800px) 100vw, {{ $shown }}{{ end }}"{{ end }}
 		width="{{ $wide.Width }}"
 		height="{{ $wide.Height }}"
 		{{ with $placeholder }}style="
@@ -59,6 +64,7 @@
 			{{- if $v }} {{ printf "%s=%q" $k ($v | htmlEscape) | safeHTMLAttr }}{{ end -}}
 		{{- end -}}
 		{{ if $isFeatured }} loading="eager" decoding="async" fetchpriority="high"{{ else }} loading="lazy" decoding="async"{{ end }} />
+		{{- end -}}
 	{{- end -}}
 {{- else -}}
 	<!-- external resource: emit as-is -->

@@ -31,7 +31,7 @@ enableRobotsTXT = true
   showShare     = false
   showAuthor    = true
   showSocial    = true
-  showSearch    = false
+  showSearch    = true
 
   [params.author]
     name        = "Jane Doe"
@@ -48,6 +48,11 @@ enableRobotsTXT = true
   [params.shortcodes.dailymotion]
     ID      = ""
     Disable = false
+
+[outputs]
+  home = ["html", "rss", "json"]
+[outputFormats.JSON]
+  baseName = "feed"
 
 [markup.goldmark.renderer]
   unsafe = true

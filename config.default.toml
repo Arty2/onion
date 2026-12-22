@@ -130,6 +130,11 @@ enableRobotsTXT        = true
 # These match Hugo defaults but are spelled out so the theme behaves the
 # same regardless of any Hugo-version drift.
 
+[outputs]
+  home = ["html", "rss", "json"]
+[outputFormats.JSON]
+  baseName = "feed"  # the index showSearch looks through
+
 [markup.goldmark.renderer]
   unsafe = true          # inline HTML in Markdown, needed for some shortcodes
 [markup.goldmark.parser]

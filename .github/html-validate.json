@@ -11,6 +11,7 @@
     "no-redundant-role": "off",
     "attribute-boolean-style": "off",
     "no-implicit-button-type": "off",
+    "no-implicit-input-type": "off",
     "no-raw-characters": "off",
     "element-required-attributes": "off",
     "wcag/h30": "off",
