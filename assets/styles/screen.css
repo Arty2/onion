@@ -723,24 +723,6 @@ body > footer {
 .scheme--light { color-scheme: light; --light: initial; --dark: ; }
 .scheme--dark  { color-scheme: dark;  --light: ; --dark: initial; }
 
-.theme--gray {
-	--theme-icon:          '↓';
-	--page-color:          0 0% 80%;
-	--text-color:          0 0% 0%;
-	--hyperlink-color:     0 0% 0%;
-	--accent-color:        240 100% 50%;
-	--text-color-inverted: 0 0% 78%;
-}
-
-.theme--blue {
-	--theme-icon:          '↑';
-	--page-color:          240 100% 50%;
-	--text-color:          0 0% 100%;
-	--hyperlink-color:     0 0% 100%;
-	--accent-color:        60 100% 50%;
-	--text-color-inverted: 240 100% 50%;
-}
-
 .theme--peach {
 	--page-color:          var(--light, 333 100% 91%)  var(--dark, 0 0% 8%);
 	--text-color:          var(--light, 0 0% 0%)       var(--dark, 333 100% 91%);
@@ -755,6 +737,28 @@ body > footer {
 	--hyperlink-color:     var(--light, 0 100% 8%)     var(--dark, 41 42% 55%);
 	--accent-color:        354 73% 43%;
 	--text-color-inverted: var(--light, 41 42% 55%)    var(--dark, 0 0% 0%);
+}
+
+/* The themes with a single scheme come last: a page that asks for one keeps it
+   over the site's theme and the reader's choice. Each pins its scheme. */
+.theme--gray {
+	color-scheme: light; --light: initial; --dark: ;
+	--theme-icon:          '↓';
+	--page-color:          0 0% 80%;
+	--text-color:          0 0% 0%;
+	--hyperlink-color:     0 0% 0%;
+	--accent-color:        240 100% 50%;
+	--text-color-inverted: 0 0% 78%;
+}
+
+.theme--blue {
+	color-scheme: dark; --light: ; --dark: initial;
+	--theme-icon:          '↑';
+	--page-color:          240 100% 50%;
+	--text-color:          0 0% 100%;
+	--hyperlink-color:     0 0% 100%;
+	--accent-color:        60 100% 50%;
+	--text-color-inverted: 240 100% 50%;
 }
 
 /* ----------------------------------------------------------
