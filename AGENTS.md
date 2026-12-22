@@ -40,6 +40,9 @@ main site using it and vendors it in `themes/onion` as a git subtree.
   that branch and say so.
 - **Verify in a real browser**: light and dark, wide and phone-sized, without
   JavaScript, and in print where it matters. Say what was not checked.
+- **Ask questions interactively.** When a decision is the owner's, use the
+  question tool with clear options, the recommended one first, instead of
+  a question at the end of a message.
 - **Comments explain why**, not what the line does.
 - **Everything readable works without JavaScript.** Scripts only add to it.
 - **Only CSS and JavaScript that is Baseline: Widely available.** No new
