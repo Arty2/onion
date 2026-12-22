@@ -1572,16 +1572,19 @@ header aside,
 	main > article > header > aside {
 		grid-column: before;
 		place-self: start end;
+		position: relative; /* keeps the marks of its links beside it */
 	}
 
 	main > article > .entry-content > :nth-child(1 of :not(p:empty, aside:not(.secret))) {
 		&,
-		&:not(pre) > :first-child:not(img) { margin-top: 0; }
+		&:not(pre) > :first-child,
+		& > a:first-child > img { margin-top: 0; }
 	}
 
 	/* Notes can sit at any depth in the text, out of the grid's reach, and
 	   must not push it down. They keep their place in the text vertically
-	   and are set against the page (body) horizontally. */
+	   and are set against the page (body) horizontally, so a positioned
+	   element around a note would misplace it. */
 	:is(.marginalia:not(.secret), .entry-content aside:not(.secret)) {
 		--margin-width: calc((100% - var(--max-content)) / 2 - var(--gutter));
 		--note-width: min(var(--margin-width) - var(--gutter), var(--max-marginalia));
@@ -1862,13 +1865,13 @@ sup[id^="fnref:"] a {
 /* ----------------------------------------------------------
    article (page)
    ---------------------------------------------------------- */
-/* the gap above the footer is main's own margin */
-main > :last-child { margin-bottom: 0; }
-/* left behind by shortcodes; at the end it would add to that gap */
-:is(main, .entry-content) > p:empty:last-child { margin: 0; }
-body > footer > .inner > :first-child { margin-top: 0; }
-
 @media screen {
+	/* the gap above the footer is main's own margin */
+	main > :last-child { margin-bottom: 0; }
+	/* left behind by shortcodes; at the end it would add to that gap */
+	:is(main, .entry-content) > p:empty:last-child { margin: 0; }
+	body > footer > .inner > :first-child { margin-top: 0; }
+
 	main > article {
 		grid-column: full;
 		display: grid;
@@ -1898,13 +1901,15 @@ body > footer > .inner > :first-child { margin-top: 0; }
 		}
 
 		& > .entry-content > :last-child,
-		& > .entry-content > :last-child > img { margin-bottom: 0; }
+		& > .entry-content > :last-child > img,
+		& > .entry-content > :last-child > a > img { margin-bottom: 0; }
 
 		/* the text starts at the top, also after an empty paragraph, inside a
 		   figure or quote or, where notes are out of flow, after a note */
 		& > .entry-content > :nth-child(1 of :not(p:empty)) {
 			&,
-			&:not(pre) > :first-child:not(img) { margin-top: 0; }
+			&:not(pre) > :first-child,
+			& > a:first-child > img { margin-top: 0; }
 		}
 
 		/* .entry-content stays in normal flow, or loose text and links would each

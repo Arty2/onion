@@ -105,7 +105,7 @@ Onion's parameter names overlap with the conventions used by [PaperMod](https://
 - `mod--newline`   — paragraph spacing instead of first-line indent
 - `mod--fullwidth` — forces full-width content (`--max-content: 100%`)
 
-The page is a CSS grid with named columns: `content`, `wide` (the text and a gutter on each side, used by covers), `before` and `after` (the margins) and `full`. Direct children of an article take any of them, e.g. `main > article > .cover { grid-column: full; }` for an edge-to-edge cover. The body text itself is normal flow in `content`. Put screen-only rules in a site's `static/styles/custom.css`; print has no grid.
+The page is a CSS grid with named columns: `content`, `wide` (the text and a gutter on each side, used by covers), `before` and `after` (the margins) and `full`. Direct children of an article take any of them, e.g. `main > article > .cover { grid-column: full; }` for an edge-to-edge cover. The body text itself is normal flow in `content`. Margin notes are placed against the page, so don't put them inside an element with `position: relative`. Put screen-only rules in a site's `static/styles/custom.css`; print has no grid.
 
 **Font modifiers**:
 
