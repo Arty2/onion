@@ -6,7 +6,7 @@
 {{- if not (in site.Params.theme "mod--font-local") -}}
 {{- $textFont := cond (in site.Params.theme "mod--font-sans") "AlegreyaSans" "Alegreya" -}}
 {{- $fonts := slice (print $textFont "-Regular-latin") "FantasqueSansMono-Regular-latin" -}}
-{{- if eq site.Language.Lang "el" }}{{ $fonts = $fonts | append (print $textFont "-Regular-greek") "FantasqueSansMono-Regular-greek" }}{{ end -}}
+{{- if eq site.Language.Lang "el" }}{{ $fonts = $fonts | append (print $textFont "-Regular-greek") }}{{ end -}}
 {{- /* no leading slash, here and elsewhere: relURL would drop the folder a site lives in */ -}}
 {{- range $fonts }}
 <link rel="preload" href="{{ printf "fonts/%s.woff2" . | relURL }}" as="font" type="font/woff2" crossorigin/>
