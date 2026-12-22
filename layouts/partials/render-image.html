@@ -5,9 +5,10 @@
 <!-- split # fragment (used for CSS classes) and keep clean URL -->
 {{- $fragments := (split $src "#") -}}
 {{- $src = index $fragments 0 -}}
-{{- $imgwidth := .Page.Store.Get "imgwidth" | default 1200 -}}
-<!-- featured/LCP images get fetchpriority=high and eager decoding -->
-{{- $isFeatured := eq (.Page.Store.Get "featuredClass") "cover" -}}
+<!-- featured/LCP images get a larger size, fetchpriority=high and eager decoding -->
+{{- /* the markdown hook passes its own context, which has no Cover */ -}}
+{{- $isFeatured := and (reflect.IsMap .) .Cover -}}
+{{- $imgwidth := cond $isFeatured 1400 1200 -}}
 {{ with $.Title }}<figure>{{ end }}
 {{- with (or ((.Page.Resources.ByType "image").Get $src) ((resources.ByType "image").Get $src)) -}}
 	{{- if strings.HasSuffix $src ".svg" -}}

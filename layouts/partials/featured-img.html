@@ -1,18 +1,19 @@
-{{- $featuredClass := .Page.Store.Get "featuredClass" | default "thumbnail" -}}
+{{- /* Class is passed in, not kept in .Store: pages render in parallel, so a
+       list could read what the article's own page had just set. */ -}}
 {{- $featured := "" -}}
-{{- if eq $featuredClass "cover" -}}
-	{{- with .Params.cover -}}{{ $featured = . }}
-	{{- else with .Params.featured -}}{{ $featured = . }}
-	{{- else with (.Resources.ByType "image").GetMatch "{*cover*,*featured*}" -}}{{ $featured = . }}
+{{- if eq .Class "cover" -}}
+	{{- with .Page.Params.cover -}}{{ $featured = . }}
+	{{- else with .Page.Params.featured -}}{{ $featured = . }}
+	{{- else with (.Page.Resources.ByType "image").GetMatch "{*cover*,*featured*}" -}}{{ $featured = . }}
 	{{- end -}}
 {{- else -}}
-	{{- with .Params.thumbnail -}}{{ $featured = . }}
-	{{- else with .Params.featured -}}{{ $featured = . }}
-	{{- else with (.Resources.ByType "image").GetMatch "{*thumbnail*,*featured*}" -}}{{ $featured = . }}
+	{{- with .Page.Params.thumbnail -}}{{ $featured = . }}
+	{{- else with .Page.Params.featured -}}{{ $featured = . }}
+	{{- else with (.Page.Resources.ByType "image").GetMatch "{*thumbnail*,*featured*}" -}}{{ $featured = . }}
 	{{- end -}}
 {{- end -}}
 {{- with $featured }}
-<figure class="{{ $featuredClass }}">
-	{{ partial "render-image" (dict "Page" $.Page "Destination" . ) }}
+<figure class="{{ $.Class }}">
+	{{ partial "render-image" (dict "Page" $.Page "Destination" . "Cover" (eq $.Class "cover")) }}
 </figure>
 {{- end -}}
