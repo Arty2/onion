@@ -29,6 +29,10 @@ function load_script(url) {
 }
 
 
+/* the site may live in a folder, so find other scripts next to this one */
+const onion_base = new URL('.', document.currentScript.src).href;
+
+
 /*==============================================================
 When DOM is ready */
 window.ready(function() {
@@ -38,14 +42,15 @@ Load and initialize simplelightbox — only on pages that actually
 contain image links (avoids shipping ~50 kB of JS/CSS everywhere).
 via https://simplelightbox.com/
 --------------------------------------------------------------*/
-if (document.querySelector('a[href*=".jpg"], a[href*=".jpeg"], a[href*=".png"], a[href*=".gif"]')) {
-	const lbBase = window.location.origin + '/scripts/simple-lightbox/';
+const image_links = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif'].map((ext) => `a[href*=".${ext}" i]`).join();
+if (document.querySelector(image_links)) {
+	const lbBase = onion_base + 'simple-lightbox/';
 	const lbCss = document.createElement('link');
 	lbCss.rel = 'stylesheet';
 	lbCss.href = lbBase + 'simple-lightbox.min.css';
 	document.head.appendChild(lbCss);
 	load_script(lbBase + 'simple-lightbox.min.js').then(() => {
-		new SimpleLightbox('a[href*=".jpg"], a[href*=".jpeg"], a[href*=".png"], a[href*=".gif"]', {
+		new SimpleLightbox(image_links, {
 			closeText: '×',
 			navText: ['←','→'],
 			overlayOpacity: 1

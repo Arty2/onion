@@ -60,6 +60,7 @@ enableRobotsTXT = true
   superscript.enable = true
 
 [markup.goldmark.parser]
+  wrapStandAloneImageWithinParagraph = false
   [markup.goldmark.parser.attribute]
     block = true
     title = true

@@ -133,6 +133,7 @@ enableRobotsTXT        = true
 [markup.goldmark.renderer]
   unsafe = true          # inline HTML in Markdown, needed for some shortcodes
 [markup.goldmark.parser]
+  wrapStandAloneImageWithinParagraph = false # titled images become a <figure>, invalid inside <p>
   [markup.goldmark.parser.attribute]
     block = true
     title = true
