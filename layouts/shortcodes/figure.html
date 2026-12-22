@@ -1,10 +1,22 @@
-{{- $src := .Page.Resources.GetMatch (printf "*%s*" (path.Base (.Get "src") )) -}}
+{{- $alt := or (.Get "alt") (.Get "caption") (.Get "title") | markdownify | plainify -}}
+{{- /* The exact path first: the loose match by file name does not reach
+       into folders. Not in the bundle: pass the address on as written. */ -}}
+{{- $src := .Get "src" -}}
+{{- with or (.Page.Resources.Get (strings.TrimPrefix "./" $src)) (.Page.Resources.GetMatch (printf "*%s*" (path.Base $src))) }}{{ $src = .Name }}{{ end -}}
+{{- /* A link to a bundled file must resolve through the bundle: translations
+       share one copy, so "./one.jpg" does not exist next to every page. */ -}}
+{{- $link := .Get "link" -}}
+{{- with $link }}{{ with $.Page.Resources.Get (strings.TrimPrefix "./" .) }}{{ $link = .RelPermalink }}{{ end }}{{ end -}}
+{{- $img := partial "render-image" (dict "Page" .Page "Destination" $src "PlainText" $alt) -}}
+{{- /* On one line: inside shortcodes that run markdown over their content, a
+       blank line ends the HTML block and the rest prints as text. */ -}}
+{{- if not (strings.HasSuffix $src ".svg") }}{{ $img = $img | replaceRE `\s*\n\s*` " " | safeHTML }}{{ end -}}
 <figure{{ with .Get "class" }} class="{{ . }}"{{ end }}>
-	{{- if .Get "link" -}}
-		<a href="{{ .Get "link" }}"{{ with .Get "target" }} target="{{ . }}"{{ end }}{{ with .Get "rel" }} rel="{{ . }}"{{ end }}>
+	{{- if $link -}}
+		<a href="{{ $link }}"{{ with .Get "target" }} target="{{ . }}"{{ end }}{{ with .Get "rel" }} rel="{{ . }}"{{ end }}>
 	{{- end }}	
-		{{ partial "render-image" (dict "Page" .Page "Destination" $src )}}
-	{{- if .Get "link" }}</a>{{ end -}}
+		{{ $img }}
+	{{- if $link }}</a>{{ end -}}
 	{{- if or (or (.Get "title") (.Get "caption")) (.Get "attr") -}}
 		<figcaption>
 			{{ with (.Get "title") -}}{{ . }}{{- end -}}

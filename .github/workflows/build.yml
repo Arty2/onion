@@ -13,7 +13,7 @@ jobs:
       matrix:
         include:
           # Pinned, reproducible happy path. Runs the extra validators.
-          - hugo: '0.154.0'
+          - hugo: '0.158.0'
             label: pinned
             validate: true
           # Tracks Hugo's latest release. Build-only, no validators, so
@@ -33,7 +33,7 @@ jobs:
         run: |
           set -eu
           if [ "${{ matrix.hugo }}" = "latest" ]; then
-            HUGO_VERSION=$(curl -sSL https://api.github.com/repos/gohugoio/hugo/releases/latest \
+            HUGO_VERSION=$(curl -sSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/gohugoio/hugo/releases/latest \
               | grep -oP '"tag_name": "v\K[^"]+')
           else
             HUGO_VERSION="${{ matrix.hugo }}"
@@ -52,10 +52,11 @@ jobs:
       - name: Build exampleSite
         working-directory: exampleSite
         run: |
+          set -o pipefail # or tee hides a failed build
           hugo --gc --minify --printPathWarnings --logLevel warn 2>&1 | tee build.log
           # Surface Hugo deprecation warnings as build failures so we don't
           # silently slide back into deprecation debt.
-          if grep -q 'DEPRECATION' build.log; then
+          if grep -qiE 'deprecat(ed|ion)' build.log; then
             echo "::error::Hugo emitted DEPRECATION warnings; see build.log above"
             exit 1
           fi

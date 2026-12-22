@@ -470,7 +470,6 @@ body > header {
 		height: var(--baseline);
 
 		& > * { margin-inline-end: var(--baseline); }
-		& a { text-decoration: none; }
 
 		& img,
 		& svg {
@@ -517,22 +516,31 @@ body > footer {
 /* ----------------------------------------------------------
    color schemes & theme variants
    ---------------------------------------------------------- */
-:root {
-	--theme-icon:          light-dark('◑', '◐');
-	--page-color:          light-dark(210 100% 93%, 0 0% 13%);
-	--text-color:          light-dark(240 19% 16%,  0 0% 80%);
-	--hyperlink-color:     light-dark(240 19% 16%,  0 0% 80%);
-	--accent-color:        light-dark(240 100% 50%, 307 71% 47%);
-	--text-color-inverted: light-dark(0 0% 100%,    0 0% 8%);
+/* --light and --dark work as switches: `initial` lets the fallback in
+   var(--light, …) through, an empty value drops it. light-dark() would be
+   shorter but takes whole colors only, and these are bare HSL channels. */
+:root { --light: initial; --dark: ; }
 
-	--blend-mode:   light-dark(multiply, screen);
-	--blend-filter: light-dark(none,     invert(100));
+@media (prefers-color-scheme: dark) {
+	:root { --light: ; --dark: initial; }
 }
 
-/* `:root` already sets `color-scheme: light dark` so light-dark() resolves
-   to the user's preference. These two classes pin it to one or the other. */
-.scheme--light { color-scheme: light; }
-.scheme--dark  { color-scheme: dark; }
+:root,
+[class*='scheme--'] { /* the theme button previews the next scheme */
+	--theme-icon:          var(--light, '◑') var(--dark, '◐');
+	--page-color:          var(--light, 210 100% 93%) var(--dark, 0 0% 13%);
+	--text-color:          var(--light, 240 19% 16%)  var(--dark, 0 0% 80%);
+	--hyperlink-color:     var(--light, 240 19% 16%)  var(--dark, 0 0% 80%);
+	--accent-color:        var(--light, 240 100% 50%) var(--dark, 307 71% 47%);
+	--text-color-inverted: var(--light, 0 0% 100%)    var(--dark, 0 0% 8%);
+
+	--blend-mode:   var(--light, multiply) var(--dark, screen);
+	--blend-filter: var(--light, none)     var(--dark, invert(100));
+}
+
+/* These two classes pin the scheme to one or the other. */
+.scheme--light { color-scheme: light; --light: initial; --dark: ; }
+.scheme--dark  { color-scheme: dark;  --light: ; --dark: initial; }
 
 .theme--gray {
 	--theme-icon:          '↓';
@@ -553,19 +561,19 @@ body > footer {
 }
 
 .theme--peach {
-	--page-color:          light-dark(333 100% 91%,  0 0% 8%);
-	--text-color:          light-dark(0 0% 0%,       333 100% 91%);
-	--hyperlink-color:     light-dark(0 0% 0%,       333 100% 91%);
-	--accent-color:        light-dark(240 100% 50%,  4 90% 72%);
-	--text-color-inverted: light-dark(0 0% 100%,     0 0% 8%);
+	--page-color:          var(--light, 333 100% 91%)  var(--dark, 0 0% 8%);
+	--text-color:          var(--light, 0 0% 0%)       var(--dark, 333 100% 91%);
+	--hyperlink-color:     var(--light, 0 0% 0%)       var(--dark, 333 100% 91%);
+	--accent-color:        var(--light, 240 100% 50%)  var(--dark, 4 90% 72%);
+	--text-color-inverted: var(--light, 0 0% 100%)     var(--dark, 0 0% 8%);
 }
 
 .theme--retro {
-	--page-color:          light-dark(23 12% 87%,    0 100% 8%);
-	--text-color:          light-dark(0 100% 8%,     41 42% 55%);
-	--hyperlink-color:     light-dark(0 100% 8%,     41 42% 55%);
+	--page-color:          var(--light, 23 12% 87%)    var(--dark, 0 100% 8%);
+	--text-color:          var(--light, 0 100% 8%)     var(--dark, 41 42% 55%);
+	--hyperlink-color:     var(--light, 0 100% 8%)     var(--dark, 41 42% 55%);
 	--accent-color:        354 73% 43%;
-	--text-color-inverted: light-dark(41 42% 55%,    0 0% 0%);
+	--text-color-inverted: var(--light, 41 42% 55%)    var(--dark, 0 0% 0%);
 }
 
 /* ----------------------------------------------------------
@@ -1297,6 +1305,10 @@ figure:has(img.blend):hover::after {
 /* ----------------------------------------------------------
    header menu
    ---------------------------------------------------------- */
+/* here, not with the header's structure: the typography layer underlines
+   every link and wins over the structure layer */
+body > header h1 a { text-decoration: none; }
+
 body > header .menu {
 	& > ul {
 		justify-content: start;
@@ -2352,6 +2364,10 @@ input[type=file]:hover::file-selector-button {
 /* ----------------------------------------------------------
    search (askolonion)
    ---------------------------------------------------------- */
+/* the form is out of flow; without this its empty landmark still counts as
+   a third header column and pushes the menu to the middle */
+body > header search { display: contents; }
+
 #search__form {
 	display: block;
 	position: absolute;

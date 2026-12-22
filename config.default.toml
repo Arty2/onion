@@ -22,7 +22,7 @@ title                  = "My Onion site"
 theme                  = "onion"
 
 # Recommended:
-languageCode           = "en-us"
+locale                 = "en-US"
 defaultContentLanguage = "en"
 enableRobotsTXT        = true
 

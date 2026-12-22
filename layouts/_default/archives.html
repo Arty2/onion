@@ -2,7 +2,8 @@
 	<!-- Display any content the page already has -->
 	{{ .Content }}
 
-	{{- $type := .Params.Type -}}
+	{{- /* An archives page with no `type` of its own is Type "page": list everything. */ -}}
+	{{- $type := .Type -}}
 	{{- $mainPages := site.RegularPages -}}
 	{{- with site.Params.mainSections -}}
 		{{- $mainPages = where site.RegularPages "Section" "in" . -}}
@@ -10,7 +11,7 @@
 	<!-- Group articles by year and loop through them -->
 	{{- range ($mainPages.GroupByDate "2006") -}}
 		<!-- Get articles to display -->
-		{{- $articles := (cond (eq $type "section") .Pages (where .Pages "Type" $type)) -}}
+		{{- $articles := (cond (in (slice "section" "page") $type) .Pages (where .Pages "Type" $type)) -}}
 		<!-- Count articles returned -->
 		{{- $articles_count := len $articles -}}
 		<!-- Check if a proper year is returned and if it contains any articles -->

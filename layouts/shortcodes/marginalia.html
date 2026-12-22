@@ -1,5 +1,5 @@
 {{- $class := (.Get "class") -}}
 {{- $title := (.Get "title") -}}
 <aside class="marginalia{{ with $class }} {{ . }}{{ end }}" title="{{ with $title }}{{ . }}{{ end }}">
-	{{ .Inner | markdownify  | safeHTML }}
+	{{ .Inner | strings.TrimSpace | markdownify  | safeHTML }}
 </aside>
