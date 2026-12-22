@@ -23,7 +23,7 @@
 {{- $articles = $articles | symdiff (where $articles ".Params.tags" "intersect" (slice $tagfilter)) -}}
 {{- $articles_count := len $articles -}}
 {{- if gt $articles_count 0 -}}
-<details id="{{ with $id }}{{ . }}{{ end }}" class="articles-list {{ with $class }}{{ . }}{{ end }}" data-articles-count="{{ $articles_count }}" {{ if ne $closed "true" }}open{{ end }}>
+<details{{ with $id }} id="{{ . }}"{{ end }} class="articles-list {{ with $class }}{{ . }}{{ end }}" data-articles-count="{{ $articles_count }}" {{ if ne $closed "true" }}open{{ end }}>
 <summary data-tags=""><h2>{{ $title | plainify }}</h2><span class="more">({{ $articles_count }}){{ with $more }} & <a href="{{ . | safeHTMLAttr }}">{{ i18n "show-more" }}</a>{{ end }}</span></summary>
 <div class="wrapper">
 {{- $sorted := first $max $articles.ByDate.Reverse -}}
