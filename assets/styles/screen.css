@@ -2729,125 +2729,236 @@ body .sl-overlay {
 
 /* ----------------------------------------------------------
    gallery
+   modes: grid (default), slides, stacked, contact
+
+   The grid is the base for all of them. slides only applies on
+   screen; the pile, the contact sheet and the shared caption bar also need
+   scripting, since without it covered or cropped images and captions would
+   be out of reach.
    ---------------------------------------------------------- */
 .gallery {
+	--gallery-height: 70vh;
+
 	position: relative;
 	margin: var(--gutter) auto;
 
-	column-count: 2;
-	column-gap: var(--gutter);
-	counter-reset: items;
+	& .gallery__items {
+		margin: 0;
+		column-count: 2;
+		column-gap: var(--gutter);
+	}
 
 	& figure {
-		counter-increment: items;
-
-		transition: transform .3s;
-
-		&:first-child { z-index: 1; }
+		/* below, not above: only the first column would keep a top margin */
+		margin: 0 0 var(--gutter);
+		break-inside: avoid;
 	}
 
 	& img {
 		width: 100%;
 		margin: 0 auto;
 
-		cursor: pointer;
 		mix-blend-mode: normal;
-
-		transform-origin: center;
-		transition: transform .3s 1s;
-
-		&:hover { transition-delay: 0s; }
 	}
 
-	&:is(.spread, .shuffled) {
+	/* caption on the left, ‹ 1/9 › on the right */
+	& .gallery__controls {
+		--pager-size: 2rem;
+
+		display: flex;
+		align-items: flex-start; /* a long caption must not move the pager */
+		gap: var(--gutter);
+		margin: calc(var(--baseline) / 2) 0 0;
+
+		font-size: var(--s-1);
+
+		&[hidden] { display: none; }
+	}
+
+	& .gallery__caption {
+		flex: 1;
+		min-width: 0;
+		margin: 0;
+		padding-top: calc((var(--pager-size) - 1lh) / 2);
+
+		& p { margin: 0; text-indent: 0; }
+	}
+
+	& .gallery__pager {
+		display: flex;
+		align-items: center;
+		flex: none;
+		margin: 0;
+		margin-inline-end: calc(var(--pager-size) / -3); /* chevron, not its hit area, meets the edge */
+	}
+
+	& .gallery__counter {
+		font-family: var(--font-mono);
+		text-align: center;
+	}
+
+	& :is(.gallery__previous, .gallery__next) {
+		display: grid;
+		place-items: center;
+		width: var(--pager-size);
+		height: var(--pager-size);
+		min-height: 0;
+		margin: 0;
+		padding: 0;
+
+		border: none;
+		box-shadow: none;
+
+		&::before {
+			content: '';
+			width: 0.6rem;
+			height: 0.6rem;
+
+			border: solid currentColor;
+			border-width: 1.5px 1.5px 0 0;
+		}
+
+		&:hover { color: hsl(var(--accent-color)); }
+		&:focus:not(:focus-visible) { outline: none; }
+	}
+
+	& .gallery__previous::before { transform: translateX(25%) rotate(-135deg); }
+	& .gallery__next::before     { transform: translateX(-25%) rotate(45deg); }
+
+	&.no-caption :is(figcaption, .gallery__caption) { visibility: hidden; }
+}
+
+@media screen {
+	.gallery--slides .gallery__items {
 		position: relative;
-		margin: calc(2*var(--gutter)) auto;
-		columns: initial;
+		display: flex;
+		align-items: center;
+		columns: auto;
+		gap: 0; /* or the strip drifts from one-width-per-image */
 
-		&::after {
-			content: attr(data-current) '/' counter(items);
-			display: block;
-			position: absolute;
-			top: calc(-1.5 * var(--gutter));
-			right: 0;
-
-			font-size: var(--s-2);
-		}
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
 
 		& figure {
-			& img {
-				max-height: var(--gallery-height);
-				width: auto;
-
-				outline: 1px solid hsl(var(--text-color) / 0.2);
-			}
-
-			&:hover img { opacity: 0.9; }
-
-			&.top {
-				top: -1em;
-				left: -1rem;
-
-				/*background: hsl(var(--page-color));*/
-				cursor: e-resize;
-
-				transform: none;
-
-				& img {
-					box-shadow: 0 4px 12px 4px hsl(var(--shadow-color));
-					opacity: 1;
-				}
-
-				& figcaption { opacity: 1; }
-			}
+			flex: 0 0 100%;
+			min-width: 0;
+			margin: 0;
+			scroll-snap-align: start;
+			scroll-snap-stop: always;
 		}
 
-		& figcaption {
-			position: absolute;
-			top: calc(-1.5 * var(--gutter));
-			left: 0;
-			margin: 0;
-
-			opacity: 0;
-			transition: all .3s;
+		& img {
+			width: auto;
+			max-height: var(--gallery-height);
 		}
 	}
+}
 
-	&.shuffled {
-		--gallery-height: 70vh;
+@media screen and (scripting: enabled) {
+	/* the caption bar shows the current one; these stay for screen readers */
+	.gallery:not(.gallery--grid):has(.gallery__controls:not([hidden])) figcaption {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: 0;
 
-		height: var(--gallery-height);
-
-		& figure {
-			position: absolute;
-			top:  calc(0.5rem * var(--index) * var(--rand-z));
-			left: calc(0.5rem * var(--index) * var(--rand-z));
-			margin: 0;
-
-			transform-origin: top left;
-			transition: all .3s;
-		}
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 
-	&.spread {
-		width: calc(100% - 10%);
+	/* sideways swipes change the image, see onion.js; slides scrolls natively */
+	:is(.gallery--stacked, .gallery--contact) figure { touch-action: pan-y pinch-zoom; }
+
+	/* one shared grid cell: the pile is as tall as its tallest image */
+	.gallery--stacked .gallery__items {
+		--spread: 2.5rem;
+
+		display: grid;
+		columns: auto;
+		padding: 0 var(--spread) var(--spread) 0;
+		isolation: isolate;
 
 		& figure {
 			position: relative;
-			display: inline-block;
-			width: 30%;
-			margin-inline-end: -10%;
-			transform: rotate(2deg);
+			grid-area: 1 / 1;
+			justify-self: start;
+			margin: 0;
 
-			&:hover,
-			&.top {
-				transform: scale(1.1);
-				z-index: 100;
+			transform: translate(calc(var(--spread) * var(--x, 0)), calc(var(--spread) * var(--y, 0)));
+			transition: transform .3s;
+
+			&.current { transform: none; }
+		}
+
+		& img {
+			width: auto;
+			max-height: var(--gallery-height);
+
+			cursor: pointer;
+			outline: 1px solid hsl(var(--text-color) / 0.2);
+		}
+
+		& .current img { box-shadow: 0 4px 12px 4px hsl(var(--shadow-color)); }
+	}
+
+	/* the current image, its caption bar, then the others as a plain sheet */
+	.gallery--contact:has(.gallery__controls:not([hidden])) {
+		--thumb: 4rem;
+
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(var(--thumb), 1fr));
+		gap: calc(var(--gutter) / 4);
+
+		/* lets the bar sit between the figures */
+		& .gallery__items { display: contents; }
+
+		& .gallery__controls {
+			order: 1;
+			grid-column: 1 / -1;
+			margin: 0;
+		}
+
+		& figure {
+			order: 2;
+			margin: 0;
+		}
+
+		& img {
+			display: block;
+			aspect-ratio: 1;
+			object-fit: cover;
+
+			cursor: pointer;
+		}
+
+		& figure:not(.current):is(:hover, :focus-within) img {
+			outline: 2px solid hsl(var(--accent-color));
+		}
+
+		/* --ratio comes from the tallest image, so that the chevrons and the
+		   sheet stay put from one image to the next */
+		& .current {
+			order: 0;
+			grid-column: 1 / -1;
+			display: grid;
+			place-items: center;
+			width: 100%;
+			max-height: var(--gallery-height);
+			aspect-ratio: var(--ratio, 1.5);
+
+			& img {
+				width: auto;
+				max-height: var(--gallery-height);
+				aspect-ratio: auto;
 			}
 		}
 	}
+}
 
-	&.no-caption figcaption { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+	.gallery figure { transition: none !important; }
 }
 
 /* ----------------------------------------------------------

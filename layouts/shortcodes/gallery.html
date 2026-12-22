@@ -1,31 +1,58 @@
-<!--
-based on https://github.com/liwenyip/hugo-easy-gallery/ and edits form awein
--->
-<div class="gallery{{ with .Get "class" }} {{.}}{{end}}" {{ with .Get "style" }}style="{{ . }}"{{ end }} itemscope itemtype="http://schema.org/ImageGallery" data-current="1">
-	{{- with (.Get "dir") -}}
-		<!-- If a directory was specified, generate figures for all of the images in the directory -->
-		{{- $files := $.Page.Resources.Match (path.Join . "/*.{gif,jpg,jpeg,tiff,png,bmp}") }}
-		{{- range $files -}}
-			{{- $caption :=  .Name | path.Base | replaceRE "\\..*" "" | humanize }}<!-- humanized filename without extension -->
-			{{- with .Title }}
-				{{- $caption :=  . }}
+{{- /*
+  gallery — a group of images in one of four modes.
+
+    mode="…"    (none)   two-column grid
+                slides   one by one: scroll-snap strip with previous / next
+                stacked  overlapping pile, the current image on top
+                contact  contact sheet: the current image on top, small thumbnails below
+    dir="…"     use every image in this page-bundle folder instead of
+                nested figure shortcodes
+    class, style
+
+  Every mode has the same markup; onion.js adds the controls. Without
+  JavaScript, and on paper, `slides` scrolls or falls back to the grid and
+  `stacked` and `contact` are a grid, so no image is ever unreachable.
+*/ -}}
+{{- $class := .Get "class" | default "" -}}
+{{- $mode := .Get "mode" | default "" -}}
+{{- if not $mode -}}
+	{{- /* class names from before `mode` existed */ -}}
+	{{- $legacy := dict "shuffled" "stacked" "pile" "stacked" "spread" "contact" -}}
+	{{- range split $class " " -}}
+		{{- with index $legacy . -}}{{- $mode = . -}}{{- end -}}
+	{{- end -}}
+{{- end -}}
+{{- if not $mode -}}{{- $mode = "grid" -}}{{- end -}}
+{{- if not (in (slice "grid" "slides" "stacked" "contact") $mode) -}}
+	{{- warnf "gallery: unknown mode %q, using the grid: %s" $mode .Position -}}
+	{{- $mode = "grid" -}}
+{{- end -}}
+<div class="gallery gallery--{{ $mode }}{{ with $class }} {{ . }}{{ end }}"{{ with .Get "style" }} style="{{ . | safeCSS }}"{{ end }} data-gallery="{{ $mode }}" role="group" aria-label="{{ i18n "gallery" }}" itemscope itemtype="https://schema.org/ImageGallery">
+	<div class="gallery__items"{{ if eq $mode "slides" }} tabindex="0"{{ end }}>
+	{{- with .Get "dir" -}}
+		{{- range $.Page.Resources.Match (path.Join . "/*.{gif,jpg,jpeg,png,webp}") -}}
+			{{- /* .Title is the file name unless the front matter sets one */ -}}
+			{{- $caption := .Title -}}
+			{{- if eq .Title .Name -}}
+				{{- $caption = .Name | path.BaseName | humanize -}}
 			{{- end }}
-			{{- $thumb := .Fill "300x300 q90 center" }}<!-- thumbnail image -->
-			<div class="box">
-				<figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject">
-					<div class="img" style="background-image: url('{{ $thumb.RelPermalink }}');" >
-						<img itemprop="thumbnail" src="{{ $thumb.RelPermalink }}" alt="{{ $caption }}" />
-						<!-- <img> hidden if in .gallery -->
-					</div>
-					<figcaption>
-						<p>{{ $caption }}</p>
-					</figcaption>
-					<a href="{{ .RelPermalink }}" itemprop="contentUrl"></a><!-- put <a> last so it is stacked on top -->
-				</figure>
-			</div>
-			{{- end }}
+		<figure>
+			<a href="{{ .RelPermalink }}">{{ partial "render-image" (dict "Page" $.Page "Destination" .Name "PlainText" $caption) }}</a>
+			<figcaption><p>{{ $caption }}</p></figcaption>
+		</figure>
+		{{- end }}
 	{{- else -}}
-		<!-- If no directory was specified, include any figure shortcodes called within the gallery -->
 		{{ .Inner }}
+	{{- end }}
+	</div>
+	{{- if ne $mode "grid" }}
+	<div class="gallery__controls" hidden>
+		<div class="gallery__caption" aria-hidden="true"></div>
+		<div class="gallery__pager">
+			<button type="button" class="gallery__previous" aria-label="{{ i18n "previous" }}"></button>
+			<output class="gallery__counter"></output>
+			<button type="button" class="gallery__next" aria-label="{{ i18n "next" }}"></button>
+		</div>
+	</div>
 	{{- end }}
 </div>
