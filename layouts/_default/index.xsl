@@ -24,7 +24,7 @@
 							{{- $xsl_file := replace .RelPermalink (printf `/%s/` .Language.Lang) "/" -}}
 							{{- $rss_file := printf `%s%s` "/" (path.Base ($.OutputFormats.Get "rss").Permalink) -}}
 							{{- range $index, $language := .AllTranslations }}
-								<li><a rel="alternate" href="{{ replace .Permalink $xsl_file $rss_file }}" hreflang="{{ .Language }}" lang="{{ .Language }}" {{ if eq $.Page.RelPermalink .RelPermalink }}aria-current="page"{{ end }}>{{ .Language.LanguageName }}</a></li>
+								<li><a rel="alternate" href="{{ replace .Permalink $xsl_file $rss_file }}" hreflang="{{ .Language }}" lang="{{ .Language }}" {{ if eq $.Page.RelPermalink .RelPermalink }}aria-current="page"{{ end }}>{{ .Language.Label }}</a></li>
 							{{- end }}
 						</ul></nav>
 					{{- end }}

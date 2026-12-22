@@ -1,5 +1,5 @@
 baseURL                = "https://example.org/"
-languageCode           = "en-us"
+locale                 = "en-US"
 defaultContentLanguage = "en"
 title                  = "Onion — example site"
 theme                  = "onion"

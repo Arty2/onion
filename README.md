@@ -213,7 +213,7 @@ This is a denylist, not a strict GFM allowlist. For most READMEs it's sufficient
 
 ## Installation
 
-The theme works on **Hugo ≥ 0.154** (Extended is strongly recommended for WebP conversion). Pick one install path:
+The theme works on **Hugo ≥ 0.158** (before 0.171, use the Extended edition: the theme converts images to WebP). Pick one install path:
 
 ### As a Hugo Module (recommended)
 
@@ -365,7 +365,7 @@ Prefetch/prerender is delegated to the browser via [Speculation Rules](https://d
 
 - `cd exampleSite && hugo server` for local preview.
 - CI (`.github/workflows/build.yml`) builds the example site on every push against two Hugo versions (a pinned reproducible one and `latest`) and runs `html-validate` plus a deprecation grep against the output.
-- Minimum supported Hugo: **0.154.0** (for the `try` statement used in `forge-meta`). Bumped here whenever the theme relies on a newer template feature.
+- Minimum supported Hugo: **0.158.0** (for `hugo.Sites` and the `locale` / `label` language settings). Bumped here whenever the theme relies on a newer template feature.
 
 Releases follow [`RELEASING.md`](./RELEASING.md): tag `v0.X.Y`, push the tag, and the Go module proxy serves it as `hugo mod get github.com/arty2/onion@v0.X.Y`. See [`CHANGELOG.md`](./CHANGELOG.md) for the catalogue of pre-policy v1/v2/v3 releases retired during the move to permanent v0.x.x versioning.
 

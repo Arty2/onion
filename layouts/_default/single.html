@@ -8,9 +8,14 @@
 		<h1 class="title"><a href="#">{{ with .Title }}{{ . }}{{ end }}</a></h1>
 		<header>
 			<div class="details">
-				{{ if .Params.Summary }}
+				{{- /* Only a summary written in the front matter: .Summary would fall back
+				       to an automatic excerpt. .RawSummary is that value from Hugo 0.169,
+				       which deprecates reading it through .Params. */ -}}
+				{{- $summary := "" -}}
+				{{- if ge hugo.Version "0.169.0" }}{{ $summary = .RawSummary }}{{ else }}{{ $summary = .Params.summary }}{{ end }}
+				{{ with $summary }}
 					<div class="summary">
-						{{ .Params.Summary | plainify | markdownify }}
+						{{ . | plainify | markdownify }}
 					</div>
 				{{ end }}
 				{{ if or (eq site.Params.show_share true) (eq site.Params.showshare true) (eq .Params.show_share true) (eq .Params.showshare true) }}
