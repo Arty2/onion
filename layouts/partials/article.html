@@ -20,7 +20,7 @@
 	{{- else -}}
 		{{ printf "href=%s" .RelPermalink | safeHTMLAttr  }}
 	{{- end -}}>
-		{{ partial "featured-img" . }}
+		{{ partial "featured-img" (dict "Page" . "Class" "thumbnail") }}
 		<h3 class="title">{{ .Title }}</h3>
 		{{- with .Params.Author }}
 			<!-- <p class="author">{{ . }}</p> -->
