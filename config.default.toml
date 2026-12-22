@@ -50,33 +50,9 @@ enableRobotsTXT        = true
   # Both `dateFormat` and the legacy `date_format` are accepted.
   dateFormat     = "2006-01-02"
 
-  # Posts an `articles-list` shows unless it sets its own `visible`.
-  # [params.articlesList]
-  #   visible    = 12
 
+# ===== 3. Look & feel (still [params]) ===================================== #
 
-# ===== 3. Author + social ================================================== #
-
-[params.author]
-  name        = "Jane Doe"
-  description = "One-line bio shown in the author card and <meta>."
-  email       = "jane@example.org"           # optional
-  image       = "avatar.png"                 # path relative to /static or bundle
-  Fediverse   = "@jane@example.social"       # emits <meta name="fediverse:creator">
-
-# Footer social icons. `name` matches an icon glyph in the icon font.
-# `url` and `link` are interchangeable — `url` matches PaperMod's `socialIcons`.
-# [[params.social]]
-#   name = "mastodon"
-#   url  = "https://mastodon.social/@jane"
-# [[params.social]]
-#   name = "github"
-#   url  = "https://github.com/jane"
-
-
-# ===== 4. Look & feel ====================================================== #
-
-[params]
   # Theme + modifiers. Combine space-separated values.
   #   themes          : theme--default | theme--peach | theme--retro |
   #                     theme--gray    | theme--blue
@@ -103,6 +79,29 @@ enableRobotsTXT        = true
   showAuthor     = true   # footer author card
   showSocial     = true   # footer social-media icons
   showSearch     = false  # client-side search (askolonion + Fuse.js)
+
+  # Posts an `articles-list` shows unless it sets its own `visible`.
+  # [params.articlesList]
+  #   visible    = 12
+
+
+# ===== 4. Author + social ================================================== #
+
+[params.author]
+  name        = "Jane Doe"
+  description = "One-line bio shown in the author card and <meta>."
+  email       = "jane@example.org"           # optional
+  image       = "avatar.png"                 # path relative to /static or bundle
+  Fediverse   = "@jane@example.social"       # emits <meta name="fediverse:creator">
+
+# Footer social icons. `name` matches an icon glyph in the icon font.
+# `url` and `link` are interchangeable — `url` matches PaperMod's `socialIcons`.
+# [[params.social]]
+#   name = "mastodon"
+#   url  = "https://mastodon.social/@jane"
+# [[params.social]]
+#   name = "github"
+#   url  = "https://github.com/jane"
 
 
 # ===== 5. Integrations (opt-in) ============================================ #

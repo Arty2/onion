@@ -15,7 +15,8 @@
 {{- $index := slice -}}
 {{- $pages := where site.RegularPages.ByDate.Reverse "Type" "not in"  (slice "page" "section") -}}
 {{- $limit := site.Config.Services.RSS.Limit -}}
-{{- if ge $limit 1 -}}
+{{- /* the search looks through this file, so it must hold every post */ -}}
+{{- if and (ge $limit 1) (not (or site.Params.show_search site.Params.showsearch)) -}}
 	{{- $pages = $pages | first $limit -}}
 {{- end -}}
 {{- range $pages -}}
@@ -31,7 +32,8 @@
 	{{- if .Description -}}
 		{{ $.Store.Set "content" (.Description | $.RenderString) }}
 	{{- else if .Summary -}}
-		{{ $.Store.Set "content" (.Summary | $.RenderString) }}
+		{{- /* a second pass would turn the code of an image into text; it keeps the line breaks of verse */ -}}
+		{{ $.Store.Set "content" (.Summary | replaceRE `<img[^>]*>` "" | $.RenderString) }}
 	{{- else if .Content -}}
 		{{ $.Store.Set "content" (.Content | $.RenderString) }}
 	{{- else -}}

@@ -119,7 +119,7 @@ based on https://gist.github.com/cmod/5410eae147e4318164258742dd053993
 	function search_init() {
 		if (first_run) {
 			first_run = false; // let's never do this again
-			search__input.value = ""; // reset default value
+			if (search__input.value === search__input.defaultValue) search__input.value = ""; // "site:…", for when there is no JavaScript
 			Promise.all([
 				import(base + 'fuse-7.5.0.basic.min.js'),
 				fetch(search__form.getAttribute('data-feed')).then((response) => {
@@ -164,7 +164,7 @@ based on https://gist.github.com/cmod/5410eae147e4318164258742dd053993
 	in the search box
 	--------------------------------------------------------------*/
 	function search_exec(term) {
-		let results = fuse.search(term); // the actual query being run using fuse.js
+		let results = term.trim() ? fuse.search(term) : []; // for an empty query Fuse lists everything
 		let search_items = ''; // our results bucket
 
 		if (results.length === 0) { // no results based on what was typed into the input box
@@ -190,5 +190,11 @@ based on https://gist.github.com/cmod/5410eae147e4318164258742dd053993
 			first = search__results.firstChild.firstElementChild; // first result container — used for checking against keyboard up/down location
 			last = search__results.lastChild.firstElementChild; // last result container — used for checking against keyboard up/down location
 		}
+	}
+
+	// focused before this script had loaded
+	if (search__form.contains(document.activeElement)) {
+		search__form.setAttribute('data-focus', 'true');
+		search_init();
 	}
 })();

@@ -21,6 +21,6 @@
 }
 </script>
 {{- if .Page.Store.Get "needs_model_viewer" }}
-<script src="{{ "/scripts/model-viewer.min.js" | relURL }}" type="module" defer></script>
+<script src="{{ "scripts/model-viewer.min.js" | relURL }}" type="module" defer></script>
 {{- end }}
 {{ template "_internal/google_analytics.html" . }}

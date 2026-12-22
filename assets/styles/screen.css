@@ -1742,6 +1742,11 @@ header aside,
 		inset-inline-end: calc(100% - var(--margin-width));
 	}
 
+	.mod--fullwidth :is(.marginalia:not(.secret), .entry-content aside:not(.secret)) {
+		position: static;
+		width: auto;
+	}
+
 	:is(.marginalia, .entry-content aside)::before {
 		display: none;
 	}
