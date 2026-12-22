@@ -1576,7 +1576,7 @@ header aside,
 
 	main > article > .entry-content > :nth-child(1 of :not(p:empty, aside:not(.secret))) {
 		&,
-		& > :first-child:not(img) { margin-top: 0; }
+		&:not(pre) > :first-child:not(img) { margin-top: 0; }
 	}
 
 	/* Notes can sit at any depth in the text, out of the grid's reach, and
@@ -1904,7 +1904,7 @@ body > footer > .inner > :first-child { margin-top: 0; }
 		   figure or quote or, where notes are out of flow, after a note */
 		& > .entry-content > :nth-child(1 of :not(p:empty)) {
 			&,
-			& > :first-child:not(img) { margin-top: 0; }
+			&:not(pre) > :first-child:not(img) { margin-top: 0; }
 		}
 
 		/* .entry-content stays in normal flow, or loose text and links would each
