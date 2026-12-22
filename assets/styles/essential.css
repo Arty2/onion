@@ -17,20 +17,27 @@ global CSS variables
 themes
 --------------------------------------------------------------*/
 
-:root {
-	color-scheme: light dark;
-	--page-color:          light-dark(210 100% 93%, 0 0% 13%);
-	--text-color:          light-dark(240 19% 16%,  0 0% 80%);
-	--hyperlink-color:     light-dark(240 19% 16%,  0 0% 80%);
-	--accent-color:        light-dark(240 100% 50%, 307 71% 47%);
-	--text-color-inverted: light-dark(0 0% 100%,    0 0% 8%);
+/* switches for the palette, see screen.css */
+:root { --light: initial; --dark: ; }
 
-	--blend-mode:   light-dark(multiply, screen);
-	--blend-filter: light-dark(none,     invert(100));
+@media (prefers-color-scheme: dark) {
+	:root { --light: ; --dark: initial; }
 }
 
-.scheme--light { color-scheme: light; }
-.scheme--dark  { color-scheme: dark; }
+:root {
+	color-scheme: light dark;
+	--page-color:          var(--light, 210 100% 93%) var(--dark, 0 0% 13%);
+	--text-color:          var(--light, 240 19% 16%)  var(--dark, 0 0% 80%);
+	--hyperlink-color:     var(--light, 240 19% 16%)  var(--dark, 0 0% 80%);
+	--accent-color:        var(--light, 240 100% 50%) var(--dark, 307 71% 47%);
+	--text-color-inverted: var(--light, 0 0% 100%)    var(--dark, 0 0% 8%);
+
+	--blend-mode:   var(--light, multiply) var(--dark, screen);
+	--blend-filter: var(--light, none)     var(--dark, invert(100));
+}
+
+.scheme--light { color-scheme: light; --light: initial; --dark: ; }
+.scheme--dark  { color-scheme: dark;  --light: ; --dark: initial; }
 
 
 /*--------------------------------------------------------------
