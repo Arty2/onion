@@ -197,7 +197,7 @@ The `{{< include >}}` shortcode inlines content as-is and does NOT process `#fra
 | Parameter    | Default      | Effect                                                                 |
 | ------------ | ------------ | ---------------------------------------------------------------------- |
 | `repository` | —            | `host/owner/repo` (unified) or `owner/repo` (legacy, GitHub assumed).  |
-| `branch`     | `master`     | Branch / tag / ref.                                                    |
+| `branch`     | (repository default) | Branch / tag / ref. Set it only to pin one.                    |
 | `path`       | (empty)      | File path. Empty fetches the README — GitHub uses its dedicated endpoint; GitLab / Forgejo probe `README.md`, `README`, `readme.md` in order. |
 | `platform`   | auto-detect  | `github` / `gitlab` / `forgejo`. Required for unrecognised hosts (e.g. self-hosted GitLab — also addable to `params.forgeContent.gitlabHosts`). |
 | `unsafe`     | `false`      | When `true`, allows inline `<svg>` / `<math>` from trusted sources. All other dangerous tags remain stripped regardless. |

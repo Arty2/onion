@@ -194,13 +194,28 @@
 
 {{- $stats := dict -}}
 {{- $cacheKey := printf "%s:%s" $apiURL (now.Format "2006-01-02") -}}
-{{- $opts := dict "key" $cacheKey -}}
+{{- /* Optional token, as in forge-content: lifts GitHub's 60 req/hour
+       anonymous limit, which a build host shares across its whole IP.
+       Sent to GitHub only; no-op if unset. */ -}}
+{{- $headers := dict -}}
+{{- if eq $platform "github" -}}
+  {{- with os.Getenv "HUGO_GITHUB_TOKEN" -}}
+    {{- $headers = dict "Authorization" (printf "Bearer %s" .) -}}
+  {{- end -}}
+{{- end -}}
+{{- $opts := dict "key" $cacheKey "headers" $headers -}}
 
 {{- with try (resources.GetRemote $apiURL $opts) -}}
   {{- with .Err -}}
     {{- warnf "forge-meta: API error for %q: %s" $apiURL . -}}
   {{- else with .Value -}}
     {{- $stats = .Content | transform.Unmarshal -}}
+    {{- /* An API error body (rate limit, bad credentials) parses fine but
+           holds a `message` and no repo data: report it, render nothing. */ -}}
+    {{- with $stats.message -}}
+      {{- warnf "forge-meta: no repository data from %q: %s" $apiURL . -}}
+      {{- $stats = dict -}}
+    {{- end -}}
   {{- else -}}
     {{- warnf "forge-meta: empty response from %q" $apiURL -}}
   {{- end -}}

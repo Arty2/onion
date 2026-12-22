@@ -15,7 +15,11 @@
                                 gitlab.com / codeberg.org / a host listed
                                 in `params.forgeContent.gitlabHosts`).
                    • Legacy   : "owner/repo" — assumed GitHub.
-    branch      (string, default "master")
+    branch      (string, optional)
+                 Defaults to the repository's actual default branch
+                 (GitHub/GitLab/Forgejo all resolve a missing ref to it
+                 server-side). Only set this to pin a specific branch,
+                 tag, or commit.
     path        (string, optional)
                  File path within the repo. If empty, the shortcode
                  fetches the README:
@@ -75,7 +79,7 @@
 */ -}}
 
 {{- $repository := .Get "repository" -}}
-{{- $branch     := .Get "branch" | default "master" -}}
+{{- $branch     := .Get "branch" -}}
 {{- $path       := .Get "path" -}}
 {{- $platformIn := .Get "platform" -}}
 {{- $unsafe     := eq (.Get "unsafe") "true" -}}
@@ -124,13 +128,26 @@
        GitHub with no `path` it's a single dedicated `/readme`; for
        GitLab/Forgejo without `path` it's a probe over README.md,
        README, readme.md. With an explicit `path` it's always one URL. */ -}}
+{{- /* Omit the ref query param entirely when no branch was given, so
+       GitHub/Forgejo resolve it server-side to the repository's
+       actual default branch — rather than guessing "master" and
+       404ing on repos whose default is "main" (or anything else).
+       GitLab's files API is the odd one out: unlike GitHub/Forgejo,
+       it requires a ref, so it gets "HEAD" (which GitLab resolves to
+       the default branch) instead of an omitted param. */ -}}
+{{- $refQuery := "" -}}
+{{- with $branch -}}
+  {{- $refQuery = printf "?ref=%s" . -}}
+{{- end -}}
+{{- $gitlabRef := $branch | default "HEAD" -}}
+
 {{- $candidates := slice -}}
 
 {{- if eq $platform "github" -}}
   {{- if $path -}}
-    {{- $candidates = $candidates | append (printf "https://api.github.com/repos/%s/contents/%s?ref=%s" $repoPath $path $branch) -}}
+    {{- $candidates = $candidates | append (printf "https://api.github.com/repos/%s/contents/%s%s" $repoPath $path $refQuery) -}}
   {{- else -}}
-    {{- $candidates = $candidates | append (printf "https://api.github.com/repos/%s/readme?ref=%s" $repoPath $branch) -}}
+    {{- $candidates = $candidates | append (printf "https://api.github.com/repos/%s/readme%s" $repoPath $refQuery) -}}
   {{- end -}}
 {{- else if eq $platform "gitlab" -}}
   {{- $encPath := replace $repoPath "/" "%2F" -}}
@@ -140,7 +157,7 @@
   {{- end -}}
   {{- range $names -}}
     {{- $encFile := replace . "/" "%2F" -}}
-    {{- $candidates = $candidates | append (printf "https://%s/api/v4/projects/%s/repository/files/%s?ref=%s" $host $encPath $encFile $branch) -}}
+    {{- $candidates = $candidates | append (printf "https://%s/api/v4/projects/%s/repository/files/%s?ref=%s" $host $encPath $encFile $gitlabRef) -}}
   {{- end -}}
 {{- else -}}
   {{- /* forgejo / gitea */ -}}
@@ -149,7 +166,7 @@
     {{- $names = slice "README.md" "README" "readme.md" -}}
   {{- end -}}
   {{- range $names -}}
-    {{- $candidates = $candidates | append (printf "https://%s/api/v1/repos/%s/contents/%s?ref=%s" $host $repoPath . $branch) -}}
+    {{- $candidates = $candidates | append (printf "https://%s/api/v1/repos/%s/contents/%s%s" $host $repoPath . $refQuery) -}}
   {{- end -}}
 {{- end -}}
 
@@ -157,20 +174,44 @@
 {{- /* Probe candidates in order. First base64-decoded `content` wins.   */ -}}
 {{- /* ================================================================= */ -}}
 
+{{- /* Optional auth, to avoid unauthenticated rate limits (60 req/hour
+       on GitHub, shared across a build host's whole IP) when a build
+       makes many forge-content + forge-meta calls. No-op if unset. */ -}}
+{{- $authHeaders := dict -}}
+{{- if eq $platform "github" -}}
+  {{- with os.Getenv "HUGO_GITHUB_TOKEN" -}}
+    {{- $authHeaders = dict "Authorization" (printf "Bearer %s" .) -}}
+  {{- end -}}
+{{- end -}}
+
 {{- $local := newScratch -}}
 {{- range $candidates -}}
+  {{- $candidateURL := . -}}
   {{- if not ($local.Get "found") -}}
-    {{- $cacheKey := printf "%s:%s" . (now.Format "2006-01-02") -}}
-    {{- $opts     := dict "key" $cacheKey -}}
-    {{- with try (resources.GetRemote . $opts) -}}
+    {{- $cacheKey := printf "%s:%s" $candidateURL (now.Format "2006-01-02") -}}
+    {{- $opts     := dict "key" $cacheKey "headers" $authHeaders -}}
+    {{- with try (resources.GetRemote $candidateURL $opts) -}}
       {{- with .Err -}}
-        {{- /* error: fall through to next candidate */ -}}
+        {{- /* keep the most recent candidate's error for the failure-path warnf below */ -}}
+        {{- $local.Set "lastErr" (printf "%s: %s" $candidateURL .) -}}
       {{- else with .Value -}}
         {{- $payload := .Content | transform.Unmarshal -}}
         {{- with $payload.content -}}
           {{- $local.Set "found"   true -}}
           {{- $local.Set "content" (. | base64Decode) -}}
+        {{- else -}}
+          {{- /* fetch succeeded but the parsed JSON has no "content" field —
+                 usually a GitHub API error body (rate limit, bad credentials,
+                 not found) that still returns 2xx-shaped JSON. Surface its
+                 "message" field, or the raw payload if that's absent too. */ -}}
+          {{- with $payload.message -}}
+            {{- $local.Set "lastErr" (printf "%s: response had no README content — %s" $candidateURL .) -}}
+          {{- else -}}
+            {{- $local.Set "lastErr" (printf "%s: response had no README content; raw payload: %v" $candidateURL $payload) -}}
+          {{- end -}}
         {{- end -}}
+      {{- else -}}
+        {{- $local.Set "lastErr" (printf "%s: fetch returned neither an error nor a value" $candidateURL) -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
@@ -184,21 +225,47 @@
   {{- $content := $local.Get "content" | string -}}
 
   {{- /* Strip an H1 that duplicates the page title. */ -}}
-  {{- with .Page.Params.Title -}}
+  {{- with .Page.Title -}}
     {{- $content = replace $content (printf "# %s" .) "" -}}
   {{- end -}}
 
-  {{- /* Rewrite relative links to absolute raw URLs. */ -}}
+  {{- /* Rewrite repo-relative targets so they work from this page.
+         Images load from the forge's raw endpoint; links go to its
+         file viewer (a raw .md would download or render as plain
+         text, and a bare relative link would 404 on this site).
+         Absolute URLs, `#anchors`, `mailto:` and other schemes are
+         left alone: the target must not contain a colon, and must be
+         followed by `)`, whitespace, `#` or `?` so that `https:` can't
+         match as a path. Raw endpoints are path-based, not
+         query-based, so an empty branch can't just be omitted the way
+         it is above — fall back to "HEAD", which all three platforms
+         resolve to the default branch. Directories land on the
+         viewer's own redirect to the tree view. */ -}}
+  {{- $rawRef  := $branch | default "HEAD" -}}
   {{- $rawBase := "" -}}
+  {{- $blobBase := "" -}}
   {{- if eq $platform "github" -}}
-    {{- $rawBase = printf "https://raw.githubusercontent.com/%s/%s/" $repoPath $branch -}}
+    {{- $rawBase = printf "https://raw.githubusercontent.com/%s/%s/" $repoPath $rawRef -}}
+    {{- $blobBase = printf "%s/blob/%s/" $webURL $rawRef -}}
   {{- else if eq $platform "gitlab" -}}
-    {{- $rawBase = printf "https://%s/%s/-/raw/%s/" $host $repoPath $branch -}}
+    {{- $rawBase = printf "https://%s/%s/-/raw/%s/" $host $repoPath $rawRef -}}
+    {{- $blobBase = printf "%s/-/blob/%s/" $webURL $rawRef -}}
   {{- else -}}
-    {{- $rawBase = printf "https://%s/%s/raw/branch/%s/" $host $repoPath $branch -}}
+    {{- $rawBase = printf "https://%s/%s/raw/branch/%s/" $host $repoPath $rawRef -}}
+    {{- $blobBase = printf "https://%s/%s/src/branch/%s/" $host $repoPath $rawRef -}}
   {{- end -}}
-  {{- $content = replace $content "](./" (printf "](%s" $rawBase) -}}
-  {{- $content = replace $content "](/"  (printf "](%s" $rawBase) -}}
+  {{- /* Images first: their rewritten targets start with https:, so the
+         link pass below skips them (this matters for `[![alt](img)](url)`). */ -}}
+  {{- $content = replaceRE `(!\[[^\]]*\]\()\s*(?:\./|/)?([^)\s#:?/][^)\s:]*)([)\s#?])` (printf "${1}%s${2}${3}" $rawBase) $content -}}
+  {{- $content = replaceRE `(\]\()\s*(?:\./|/)?([^)\s#:?/][^)\s:]*)([)\s#?])` (printf "${1}%s${2}${3}" $blobBase) $content -}}
+  {{- /* Raw HTML images too (a README sizing or centering one), but
+         only `./` paths: a bare relative src is ambiguous between the
+         repo and this page, so the author marks which one is meant.
+         Same rule for `href`. */ -}}
+  {{- $content = replace $content `src="./` (printf `src="%s` $rawBase) -}}
+  {{- $content = replace $content `src='./` (printf `src='%s` $rawBase) -}}
+  {{- $content = replace $content `href="./` (printf `href="%s` $blobBase) -}}
+  {{- $content = replace $content `href='./` (printf `href='%s` $blobBase) -}}
 
   {{- /* SECURITY 1/3: neutralise Hugo shortcode delimiters. */ -}}
   {{- $content = replace $content "{{<" "｛｛<" -}}
@@ -227,7 +294,11 @@
 
   {{- $content | markdownify -}}
 {{- else -}}
-  {{- warnf "forge-content: unable to fetch content from %q on page %q" $webURL .Page.Title -}}
+  {{- with $local.Get "lastErr" -}}
+    {{- warnf "forge-content: unable to fetch content from %q on page %q — %s" $webURL $.Page.Title . -}}
+  {{- else -}}
+    {{- warnf "forge-content: unable to fetch content from %q on page %q — no candidate URL returned content" $webURL $.Page.Title -}}
+  {{- end -}}
   {{- $fallback | safeHTML -}}
 {{- end -}}
 
