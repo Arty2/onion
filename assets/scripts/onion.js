@@ -132,6 +132,34 @@ Gadget #themer behavior
 })();
 
 /*--------------------------------------------------------------
+Margin notes share a column with the article's details. Notes that would
+run under them, open or not, move down one after the other. CSS alone
+cannot: notes sit at any depth in the text.
+--------------------------------------------------------------*/
+(function(){
+	const details = document.querySelector('main > article > header > aside');
+	const text = document.querySelector('main > article > .entry-content');
+	const notes = text ? text.querySelectorAll('.marginalia, aside') : [];
+	if (!details || !notes.length) return;
+
+	const settle = function() {
+		const gap = parseFloat(getComputedStyle(details).marginBottom);
+		let floor = details.getBoundingClientRect().bottom + gap;
+		notes.forEach((note) => note.style.removeProperty('--note-shift'));
+		for (const note of notes) {
+			if (getComputedStyle(note).position !== 'absolute') continue;
+			const box = note.getBoundingClientRect();
+			if (box.top >= floor) break;
+			note.style.setProperty('--note-shift', (floor - box.top) + 'px');
+			floor += box.height + gap;
+		}
+	};
+	const observer = new ResizeObserver(settle);
+	observer.observe(details);
+	observer.observe(text);
+})();
+
+/*--------------------------------------------------------------
 Image galleries: slides, stacked and contact share the controls,
 caption and counter; only what "make current" looks like differs.
 The pile is inspired from https://viewfromthisside.superhi.com/

@@ -1740,6 +1740,7 @@ header aside,
 
 		position: absolute;
 		inset-inline-end: calc(100% - var(--margin-width));
+		translate: 0 var(--note-shift, 0); /* clears the details, see onion.js */
 	}
 
 	.mod--fullwidth :is(.marginalia:not(.secret), .entry-content aside:not(.secret)) {
