@@ -1,8 +1,10 @@
 {{- $url := urls.Parse .Destination -}}
 {{- $link := $url.String -}}
-{{- if not $url.IsAbs -}}
+{{- /* a bare "#anchor" stays on this page as written */ -}}
+{{- if and (not $url.IsAbs) $url.Path -}}
 	{{- with .Page.GetPage $url.Path }}
-		{{ $link = printf "%s%s" .RelPermalink $url.Fragment }}
+		{{ $link = .RelPermalink }}
+		{{- with $url.Fragment }}{{ $link = printf "%s#%s" $link . }}{{ end -}}
 	{{ end }}
 {{- end -}}
 <a href="{{ $link | safeURL }}"
