@@ -77,11 +77,21 @@
 		
 	}
 
+	// posts past the list's visible limit are only shown while filtering
+	function txn_overflow() {
+		document.querySelectorAll('.articles-filterable .articles-overflow').forEach(item => {
+			item.hidden = txnm_selected.length === 0;
+		});
+	}
+
 	function txn_toggle() {
+		txn_overflow();
 		var items = document.querySelectorAll(txnm_filter__able).forEach(item => {
 			var item_taxa = item.getAttribute(txnm_filter__attr);
 			if (item_taxa != null) {
-				if (!txnm_selected.some(v=> item_taxa.indexOf(v) >= 0)) {
+				// whole tags only: "tag-art" must not match "tag-artifact"
+				var item_tags = item_taxa.split(' ');
+				if (!txnm_selected.some(v => item_tags.includes(v))) {
 					item.setAttribute('data-visibility', 'hidden');
 				} else {
 					item.setAttribute('data-visibility', 'visible');
@@ -95,6 +105,7 @@
 
 	function txn_reset() {
 		txnm_selected = [];
+		txn_overflow();
 		document.querySelectorAll(txnm_filter__able).forEach(item => {
 			item.setAttribute('data-visibility', 'visible');
 		});

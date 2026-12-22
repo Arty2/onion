@@ -2202,6 +2202,13 @@ article h3 {
 	opacity: 0;
 }
 
+/* Posts past a list's visible limit: their wrapper is `hidden` until a
+   tag is selected, then dissolves so matches flow in the same grid.
+   Non-matches leave the layout altogether, or each would add a gap. */
+.articles-overflow:not([hidden]) { display: contents; }
+
+.articles-overflow > [data-visibility='hidden'] { display: none !important; }
+
 /*add some placement randomness*/
 
 [data-visibility='hidden']:nth-child(odd) {
