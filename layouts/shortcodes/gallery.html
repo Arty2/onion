@@ -47,10 +47,12 @@
 	</div>
 	{{- if ne $mode "grid" }}
 	<div class="gallery__controls" hidden>
-		<button type="button" class="gallery__previous" aria-label="{{ i18n "previous" }}">←</button>
-		<button type="button" class="gallery__next" aria-label="{{ i18n "next" }}">→</button>
 		<div class="gallery__caption" aria-hidden="true"></div>
-		<output class="gallery__counter"></output>
+		<div class="gallery__pager">
+			<button type="button" class="gallery__previous" aria-label="{{ i18n "previous" }}"></button>
+			<output class="gallery__counter"></output>
+			<button type="button" class="gallery__next" aria-label="{{ i18n "next" }}"></button>
+		</div>
 	</div>
 	{{- end }}
 </div>

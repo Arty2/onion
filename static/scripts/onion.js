@@ -143,6 +143,7 @@ document.querySelectorAll('.gallery:not(.gallery--grid)').forEach(function(galle
 	const counter = controls.querySelector('.gallery__counter');
 	let current = 0;
 	let z = figures.length;
+	let heading = null; // the slide a click is scrolling to, until it arrives
 
 	// a fresh jitter at every step, so the pile feels handled
 	const shuffle = function() {
@@ -169,6 +170,7 @@ document.querySelectorAll('.gallery:not(.gallery--grid)').forEach(function(galle
 		index = (index + figures.length) % figures.length;
 		select(index);
 		if (isSlides) {
+			heading = index;
 			const still = wraps || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 			items.scrollTo({
 				left: figures[index].offsetLeft - figures[0].offsetLeft,
@@ -196,9 +198,16 @@ document.querySelectorAll('.gallery:not(.gallery--grid)').forEach(function(galle
 			settled = setTimeout(function() {
 				const offset = Math.abs(items.scrollLeft);
 				const index = Math.round(offset / items.clientWidth);
+				// a slow smooth scroll can pause here on its way: not a swipe
+				if (heading !== null && index !== heading) return;
+				heading = null;
 				if (index !== current && figures[index]) select(index);
 			}, 120);
 		}, { passive: true });
+		// taking over by hand cancels the scroll in progress
+		['pointerdown', 'touchstart', 'wheel'].forEach(function(type) {
+			items.addEventListener(type, () => { heading = null; }, { passive: true });
+		});
 	}
 	else {
 		// Capture, to run before the lightbox: a linked image opens only when
@@ -225,6 +234,8 @@ document.querySelectorAll('.gallery:not(.gallery--grid)').forEach(function(galle
 		});
 	}
 
+	// room for the widest count, or the chevron shifts between 9/10 and 10/10
+	counter.style.minWidth = (String(figures.length).length * 2 + 1) + 'ch';
 	controls.hidden = false;
 	select(0);
 });

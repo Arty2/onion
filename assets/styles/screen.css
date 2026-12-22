@@ -2823,10 +2823,13 @@ body .sl-overlay {
 		mix-blend-mode: normal;
 	}
 
+	/* caption on the left, ‹ 1/9 › on the right */
 	& .gallery__controls {
+		--pager-size: 2rem;
+
 		display: flex;
-		align-items: baseline;
-		gap: calc(var(--baseline) / 2);
+		align-items: flex-start; /* a long caption must not move the pager */
+		gap: var(--gutter);
 		margin: calc(var(--baseline) / 2) 0 0;
 
 		font-size: var(--s-1);
@@ -2838,15 +2841,51 @@ body .sl-overlay {
 		flex: 1;
 		min-width: 0;
 		margin: 0;
+		padding-top: calc((var(--pager-size) - 1lh) / 2);
 
 		& p { margin: 0; text-indent: 0; }
 	}
 
-	& .gallery__counter {
-		margin-inline-start: auto;
-		font-family: var(--font-mono);
-		font-variant-numeric: tabular-nums;
+	& .gallery__pager {
+		display: flex;
+		align-items: center;
+		flex: none;
+		margin: 0;
+		margin-inline-end: calc(var(--pager-size) / -3); /* chevron, not its hit area, meets the edge */
 	}
+
+	& .gallery__counter {
+		font-family: var(--font-mono);
+		text-align: center;
+	}
+
+	& :is(.gallery__previous, .gallery__next) {
+		display: grid;
+		place-items: center;
+		width: var(--pager-size);
+		height: var(--pager-size);
+		min-height: 0;
+		margin: 0;
+		padding: 0;
+
+		border: none;
+		box-shadow: none;
+
+		&::before {
+			content: '';
+			width: 0.6rem;
+			height: 0.6rem;
+
+			border: solid currentColor;
+			border-width: 1.5px 1.5px 0 0;
+		}
+
+		&:hover { color: hsl(var(--accent-color)); }
+		&:focus:not(:focus-visible) { outline: none; }
+	}
+
+	& .gallery__previous::before { transform: translateX(25%) rotate(-135deg); }
+	& .gallery__next::before     { transform: translateX(-25%) rotate(45deg); }
 
 	&.no-caption :is(figcaption, .gallery__caption) { visibility: hidden; }
 }

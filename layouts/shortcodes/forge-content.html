@@ -225,7 +225,7 @@
   {{- $content := $local.Get "content" | string -}}
 
   {{- /* Strip an H1 that duplicates the page title. */ -}}
-  {{- with .Page.Params.Title -}}
+  {{- with .Page.Title -}}
     {{- $content = replace $content (printf "# %s" .) "" -}}
   {{- end -}}
 

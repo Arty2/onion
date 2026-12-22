@@ -40,7 +40,7 @@ With no `mode`, images sit in a two-column grid.
 
 ### Stacked
 
-`mode="stacked"`: a pile. Click the top image, or the arrows, for the next.
+`mode="stacked"`: a pile. Click the top image, or the chevrons, for the next.
 
 {{< gallery mode="stacked" >}}
 {{< figure src="gallery/a.png" caption="Alpha" >}}
