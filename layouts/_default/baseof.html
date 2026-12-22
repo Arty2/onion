@@ -9,18 +9,17 @@
 <script>
 const themes = ['scheme--dark','scheme--light','theme--peach scheme--dark','theme--peach scheme--light','theme--retro scheme--dark','theme--retro scheme--light'];
 let theme;
-if (themes.length > 0) {
-	let stored = null;
-	try { stored = localStorage.getItem('theme'); } catch (e) { /* Safari Private Mode throws on localStorage access */ }
-	if (stored && themes.indexOf(stored) !== -1) {
-		theme = stored;
-	} else {
-		theme = themes[0];
-	}
+try { theme = localStorage.getItem('theme'); } catch (e) { /* Safari Private Mode throws on localStorage access */ }
+const root = document.documentElement;
+if (themes.includes(theme)) {
+	root.classList.remove('scheme--dark', 'scheme--light');
+	root.classList.add(...theme.split(' '));
 } else {
-	theme = '{{ $siteTheme }}{{ with .Params.Theme }} {{ . }}{{ end }}';
+	// Nothing chosen yet: the stylesheet follows the site's scheme or else the
+	// device. Only note which one that is, for the theme button to go on from.
+	const dark = root.classList.contains('scheme--dark') || (!root.classList.contains('scheme--light') && matchMedia('(prefers-color-scheme: dark)').matches);
+	theme = dark ? 'scheme--dark' : 'scheme--light';
 }
-document.documentElement.classList.add(...theme.split(' '));
 </script>
 </head>
 <body id="top" class="{{ .Kind }}"{{ with site.Params.LanguageDir }} dir="{{ . }}"{{ end }}>
