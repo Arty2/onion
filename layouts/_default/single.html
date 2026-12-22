@@ -1,10 +1,6 @@
 {{ define "main" -}}
 	<article class="h-entry {{ with .Params.cssclass }} {{ . }} {{ end }}{{ if .Draft }} draft {{ end }} {{ .Type }}">
-		{{- .Store.Set "imgwidth" 1400 -}}
-		{{- .Store.Set "featuredClass" "cover" -}}
-		{{ partial "featured-img" . }}
-		{{- .Store.Delete "imgwidth" -}}
-		{{- .Store.Delete "featuredClass" -}}
+		{{ partial "featured-img" (dict "Page" . "Class" "cover") }}
 		<h1 class="title"><a href="#">{{ with .Title }}{{ . }}{{ end }}</a></h1>
 		<header>
 			<div class="details">
