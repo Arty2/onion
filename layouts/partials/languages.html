@@ -1,5 +1,5 @@
 {{ if .IsTranslated -}}
-<nav class="languages" aria-label="{{ i18n "languages-available" }}" aria-role="navigation">
+<nav class="languages" aria-label="{{ i18n "languages-available" }}">
 	<ul>
 		{{- range $index, $language := .AllTranslations }}
 		<li><a rel="alternate" href="{{ .RelPermalink }}" hreflang="{{ .Language.Lang }}" lang="{{ .Language.Lang }}" {{ if eq $.Page.RelPermalink .RelPermalink }}aria-current="page"{{ end }}>{{ .Language.Label }}</a></li>
