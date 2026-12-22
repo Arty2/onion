@@ -433,18 +433,49 @@ blockquote + figcaption {
 /* ----------------------------------------------------------
    page scaffold (body, header, main, footer)
    ---------------------------------------------------------- */
+/* Every page shares these columns; place things by name:
+     content        the text
+     wide           the text and a gutter on each side: covers
+     before, after  the margins outside `wide`: notes, article details
+     full           edge to edge */
 body {
+	--content-width: min(100% - 2 * var(--gutter), var(--max-content));
+
 	position: relative;
 	padding: var(--gutter);
 
 	& > header,
 	& > main,
-	& > footer { margin: auto; max-width: var(--max-content); }
+	& > footer { grid-column: content; }
 
 	& > main {
 		/* static required for tooltip absolute-positioning to work */
 		position: static;
 		top: initial;
+		margin-bottom: var(--baseline);
+	}
+}
+
+/* not in print: browsers break grids badly between pages. The media query
+   stays outside the rules, since Hugo's minifier garbles it nested in one */
+@media screen {
+	body {
+		padding-inline: 0;
+
+		display: grid;
+		grid-template-columns:
+			[full-start before-start] minmax(0, 1fr)
+			[before-end wide-start] var(--gutter)
+			[content-start] var(--content-width)
+			[content-end] var(--gutter)
+			[wide-end after-start] minmax(0, 1fr)
+			[after-end full-end];
+	}
+
+	body > main:has(> article) {
+		grid-column: full;
+		display: grid;
+		grid-template-columns: subgrid;
 	}
 }
 
@@ -454,7 +485,12 @@ body {
    ---------------------------------------------------------- */
 body > header {
 	top: 0;
-	padding-top: var(--baseline);
+
+	/* the first row is kept for the languages, also when there are none */
+	display: grid;
+	grid-template-rows: minmax(var(--baseline), auto) auto;
+
+	& > .inner { grid-row: 2; }
 
 	& > * {
 		display: flex;
@@ -1351,7 +1387,6 @@ body > header .menu {
 .languages {
 	display: block;
 	z-index: 101;
-	margin: calc(-1 * var(--baseline)) 0 0 0;
 
 	line-height: var(--baseline);
 	text-align: right;
@@ -1522,19 +1557,39 @@ header aside,
 
 @media only screen and ( min-width: 1200px ) {
 	:is(header aside, .marginalia:not(.secret), .entry-content aside:not(.secret)) {
-		position: absolute;
-		float: left;
-		margin-inline-start: calc(-1 * var(--gutter));
+		--note-width: min(100% - var(--gutter), var(--max-marginalia));
+
+		margin-inline-start: 0;
 		padding: 0;
-		max-width: var(--max-marginalia);
-		width: calc((100vw - var(--max-content)) / 2 - 2 * var(--gutter));
-		max-height: 100%;
-		transform: translate(-100%, 0);
+		width: var(--note-width);
+		max-height: none;
 
 		border-color: transparent;
 		transition: all 0s 0s;
 		mask-image: none;
 	}
+	/* the article's grid places its details */
+	main > article > header > aside {
+		grid-column: before;
+		place-self: start end;
+	}
+
+	main > article > .entry-content > :nth-child(1 of :not(p:empty, aside:not(.secret))) {
+		&,
+		& > :first-child:not(img) { margin-top: 0; }
+	}
+
+	/* Notes can sit at any depth in the text, out of the grid's reach, and
+	   must not push it down. They keep their place in the text vertically
+	   and are set against the page (body) horizontally. */
+	:is(.marginalia:not(.secret), .entry-content aside:not(.secret)) {
+		--margin-width: calc((100% - var(--max-content)) / 2 - var(--gutter));
+		--note-width: min(var(--margin-width) - var(--gutter), var(--max-marginalia));
+
+		position: absolute;
+		inset-inline-end: calc(100% - var(--margin-width));
+	}
+
 	:is(.marginalia, .entry-content aside)::before {
 		display: none;
 	}
@@ -1719,8 +1774,8 @@ sup[id^="fnref:"] a::before {
 
 .footnotes li[id^="fn:"]:target {
 	position: fixed;
-	bottom: 0;
-	margin: 0 calc(-1 * var(--gutter));
+	inset: auto 0 0;
+	margin: 0 auto;
 	padding: var(--baseline) var(--gutter);
 	max-width: calc(var(--max-content) + 2 * var(--gutter));
 	width: 100%;
@@ -1802,6 +1857,59 @@ sup[id^="fnref:"],
 [id^="fn:"] a,
 sup[id^="fnref:"] a {
 	text-decoration: none;
+}
+
+/* ----------------------------------------------------------
+   article (page)
+   ---------------------------------------------------------- */
+/* the gap above the footer is main's own margin */
+main > :last-child { margin-bottom: 0; }
+/* left behind by shortcodes; at the end it would add to that gap */
+:is(main, .entry-content) > p:empty:last-child { margin: 0; }
+body > footer > .inner > :first-child { margin-top: 0; }
+
+@media screen {
+	main > article {
+		grid-column: full;
+		display: grid;
+		grid-template-columns: subgrid;
+		row-gap: var(--baseline);
+		margin-top: var(--baseline);
+
+		/* the details then share a row with the text, beside it */
+		& > header { display: contents; }
+
+		/* margins do not collapse in a grid: the row gap replaces them */
+		& > *,
+		& > header > * {
+			grid-column: content;
+			margin-block: 0;
+		}
+
+		& > .cover {
+			grid-column: wide;
+			margin-bottom: 0;
+		}
+
+		& > header > .details {
+			&:not(:has(*)) { display: none; }
+
+			& :first-child { margin-top: 0; }
+		}
+
+		& > .entry-content > :last-child,
+		& > .entry-content > :last-child > img { margin-bottom: 0; }
+
+		/* the text starts at the top, also after an empty paragraph, inside a
+		   figure or quote or, where notes are out of flow, after a note */
+		& > .entry-content > :nth-child(1 of :not(p:empty)) {
+			&,
+			& > :first-child:not(img) { margin-top: 0; }
+		}
+
+		/* .entry-content stays in normal flow, or loose text and links would each
+		   become a grid item, and every margin inside would add up */
+	}
 }
 
 /* ----------------------------------------------------------
@@ -2232,8 +2340,6 @@ article h3 {
    ---------------------------------------------------------- */
 body.page .cover {
 	display: block;
-	min-width: calc(100% + 2 * var(--gutter));
-	margin-inline-start: calc(-1 * var(--gutter));
 	text-align: center;
 }
 
