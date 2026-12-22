@@ -22,7 +22,7 @@ title                  = "My Onion site"
 theme                  = "onion"
 
 # Recommended:
-languageCode           = "en-us"
+locale                 = "en-US"
 defaultContentLanguage = "en"
 enableRobotsTXT        = true
 
@@ -49,6 +49,10 @@ enableRobotsTXT        = true
   # Go time layout used wherever the theme renders a date.
   # Both `dateFormat` and the legacy `date_format` are accepted.
   dateFormat     = "2006-01-02"
+
+  # Posts an `articles-list` shows unless it sets its own `visible`.
+  # [params.articlesList]
+  #   visible    = 12
 
 
 # ===== 3. Author + social ================================================== #

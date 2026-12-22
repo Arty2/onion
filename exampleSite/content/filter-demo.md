@@ -7,8 +7,9 @@ tags: ["shortcodes", "theme"]
 
 The `articles-filter` shortcode renders a tag picker that toggles
 visibility on any list with class `articles-filterable`. Click a tag below
-to filter the list.
+to filter the list. Only `visible` posts show at first; the rest, up to
+`max`, appear when one of their tags is selected.
 
 {{< articles-filter >}}
 
-{{< articles-list class="articles-filterable" types="posts" items=20 title="All posts" >}}
+{{< articles-list class="articles-filterable" types="posts" visible=3 max=100 title="All posts" >}}

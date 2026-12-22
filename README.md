@@ -131,9 +131,22 @@ Combine, e.g. `theme = "theme--peach scheme--dark mod--font-sans"`.
 | `no-text`      | Hide all text — thumbnails only        |
 | `no-gap`       | Collapse the gutter between cards      |
 
+**Limits:**
+
+| Parameter | Default | Effect |
+| --------- | ------- | ------ |
+| `visible` | `12`    | How many posts the list shows. `items` is the older name and still works. Set a site-wide default with `params.articlesList.visible`. |
+| `max`     | same as `visible` | How many posts are rendered. The ones past `visible` stay hidden until a selected tag in `articles-filter` matches them. |
+
+```hugo
+{{< articles-list class="articles-filterable" visible=20 max=100 >}}
+```
+
+Every rendered post adds to the page's HTML; images in hidden posts are not downloaded until they are shown. Without JavaScript the hidden posts stay hidden, so set `more="…"` to link to the full listing.
+
 Two activation classes pair with related shortcodes:
 
-- `articles-filterable` — opt in to client-side tag filtering driven by `{{< articles-filter >}}`. Articles are matched on the `data-tags` attribute the shortcode emits.
+- `articles-filterable` — opt in to client-side tag filtering driven by `{{< articles-filter >}}`. Whole tags are matched against the `data-tags` attribute the shortcode emits.
 - `stack` — used by the archives template to group entries by year.
 
 
@@ -197,7 +210,7 @@ The `{{< include >}}` shortcode inlines content as-is and does NOT process `#fra
 | Parameter    | Default      | Effect                                                                 |
 | ------------ | ------------ | ---------------------------------------------------------------------- |
 | `repository` | —            | `host/owner/repo` (unified) or `owner/repo` (legacy, GitHub assumed).  |
-| `branch`     | `master`     | Branch / tag / ref.                                                    |
+| `branch`     | (repository default) | Branch / tag / ref. Set it only to pin one.                    |
 | `path`       | (empty)      | File path. Empty fetches the README — GitHub uses its dedicated endpoint; GitLab / Forgejo probe `README.md`, `README`, `readme.md` in order. |
 | `platform`   | auto-detect  | `github` / `gitlab` / `forgejo`. Required for unrecognised hosts (e.g. self-hosted GitLab — also addable to `params.forgeContent.gitlabHosts`). |
 | `unsafe`     | `false`      | When `true`, allows inline `<svg>` / `<math>` from trusted sources. All other dangerous tags remain stripped regardless. |
@@ -213,7 +226,7 @@ This is a denylist, not a strict GFM allowlist. For most READMEs it's sufficient
 
 ## Installation
 
-The theme works on **Hugo ≥ 0.154** (Extended is strongly recommended for WebP conversion). Pick one install path:
+The theme works on **Hugo ≥ 0.158** (before 0.171, use the Extended edition: the theme converts images to WebP). Pick one install path:
 
 ### As a Hugo Module (recommended)
 
@@ -365,7 +378,7 @@ Prefetch/prerender is delegated to the browser via [Speculation Rules](https://d
 
 - `cd exampleSite && hugo server` for local preview.
 - CI (`.github/workflows/build.yml`) builds the example site on every push against two Hugo versions (a pinned reproducible one and `latest`) and runs `html-validate` plus a deprecation grep against the output.
-- Minimum supported Hugo: **0.154.0** (for the `try` statement used in `forge-meta`). Bumped here whenever the theme relies on a newer template feature.
+- Minimum supported Hugo: **0.158.0** (for `hugo.Sites` and the `locale` / `label` language settings). Bumped here whenever the theme relies on a newer template feature.
 
 Releases follow [`RELEASING.md`](./RELEASING.md): tag `v0.X.Y`, push the tag, and the Go module proxy serves it as `hugo mod get github.com/arty2/onion@v0.X.Y`. See [`CHANGELOG.md`](./CHANGELOG.md) for the catalogue of pre-policy v1/v2/v3 releases retired during the move to permanent v0.x.x versioning.
 
