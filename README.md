@@ -131,9 +131,22 @@ Combine, e.g. `theme = "theme--peach scheme--dark mod--font-sans"`.
 | `no-text`      | Hide all text — thumbnails only        |
 | `no-gap`       | Collapse the gutter between cards      |
 
+**Limits:**
+
+| Parameter | Default | Effect |
+| --------- | ------- | ------ |
+| `visible` | `12`    | How many posts the list shows. `items` is the older name and still works. Set a site-wide default with `params.articlesList.visible`. |
+| `max`     | same as `visible` | How many posts are rendered. The ones past `visible` stay hidden until a selected tag in `articles-filter` matches them. |
+
+```hugo
+{{< articles-list class="articles-filterable" visible=20 max=100 >}}
+```
+
+Every rendered post adds to the page's HTML; images in hidden posts are not downloaded until they are shown. Without JavaScript the hidden posts stay hidden, so set `more="…"` to link to the full listing.
+
 Two activation classes pair with related shortcodes:
 
-- `articles-filterable` — opt in to client-side tag filtering driven by `{{< articles-filter >}}`. Articles are matched on the `data-tags` attribute the shortcode emits.
+- `articles-filterable` — opt in to client-side tag filtering driven by `{{< articles-filter >}}`. Whole tags are matched against the `data-tags` attribute the shortcode emits.
 - `stack` — used by the archives template to group entries by year.
 
 

@@ -50,6 +50,10 @@ enableRobotsTXT        = true
   # Both `dateFormat` and the legacy `date_format` are accepted.
   dateFormat     = "2006-01-02"
 
+  # Posts an `articles-list` shows unless it sets its own `visible`.
+  # [params.articlesList]
+  #   visible    = 12
+
 
 # ===== 3. Author + social ================================================== #
 
