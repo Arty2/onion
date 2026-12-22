@@ -17,20 +17,45 @@ global CSS variables
 themes
 --------------------------------------------------------------*/
 
+/* bare HSL channels, which light-dark() cannot take; see screen.css */
 :root {
 	color-scheme: light dark;
-	--page-color:          light-dark(210 100% 93%, 0 0% 13%);
-	--text-color:          light-dark(240 19% 16%,  0 0% 80%);
-	--hyperlink-color:     light-dark(240 19% 16%,  0 0% 80%);
-	--accent-color:        light-dark(240 100% 50%, 307 71% 47%);
-	--text-color-inverted: light-dark(0 0% 100%,    0 0% 8%);
+	--page-color:          210 100% 93%;
+	--text-color:          240 19% 16%;
+	--hyperlink-color:     240 19% 16%;
+	--accent-color:        240 100% 50%;
+	--text-color-inverted: 0 0% 100%;
 
-	--blend-mode:   light-dark(multiply, screen);
-	--blend-filter: light-dark(none,     invert(100));
+	--blend-mode:   multiply;
+	--blend-filter: none;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not(.scheme--light) {
+		--page-color:          0 0% 13%;
+		--text-color:          0 0% 80%;
+		--hyperlink-color:     0 0% 80%;
+		--accent-color:        307 71% 47%;
+		--text-color-inverted: 0 0% 8%;
+
+		--blend-mode:   screen;
+		--blend-filter: invert(100);
+	}
 }
 
 .scheme--light { color-scheme: light; }
-.scheme--dark  { color-scheme: dark; }
+
+.scheme--dark {
+	color-scheme: dark;
+	--page-color:          0 0% 13%;
+	--text-color:          0 0% 80%;
+	--hyperlink-color:     0 0% 80%;
+	--accent-color:        307 71% 47%;
+	--text-color-inverted: 0 0% 8%;
+
+	--blend-mode:   screen;
+	--blend-filter: invert(100);
+}
 
 
 /*--------------------------------------------------------------
