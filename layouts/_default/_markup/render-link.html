@@ -5,6 +5,13 @@
 	{{- with .Page.GetPage $url.Path }}
 		{{ $link = .RelPermalink }}
 		{{- with $url.Fragment }}{{ $link = printf "%s#%s" $link . }}{{ end -}}
+	{{- else }}
+		{{- /* translations share one copy of a bundled file, so "./one.jpg" does
+		       not exist next to every page */ -}}
+		{{- with .Page.Resources.Get (strings.TrimPrefix "./" $url.Path) }}
+			{{- $link = .RelPermalink }}
+			{{- with $url.Fragment }}{{ $link = printf "%s#%s" $link . }}{{ end -}}
+		{{ end -}}
 	{{ end }}
 {{- end -}}
 <a href="{{ $link | safeURL }}"
