@@ -3,7 +3,7 @@
 		{{ .Content }}
 	{{ end }}
 	<details class="articles-list" open>
-	<summary><h2>{{ i18n (.Name | lower) }}</h2></summary>
+	<summary><h2>{{ partial "label" (dict "key" (.Name | lower) "page" .) }}</h2></summary>
 		{{ with .Pages }}
 		<div class="wrapper">
 			{{ range . }}

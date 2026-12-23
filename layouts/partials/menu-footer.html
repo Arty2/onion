@@ -3,10 +3,10 @@
 	<menu>
 		{{- if site.Menus.footer -}}
 			{{- range site.Menus.footer -}}
-				<li class="{{ if .HasChildren }}has-children{{ end }}">{{ .Pre }}<a href="{{ .URL }}">{{ (i18n .Name) }}</a>{{ .Post }}{{ if .HasChildren -}}
+				<li class="{{ if .HasChildren }}has-children{{ end }}">{{ .Pre }}<a href="{{ .URL }}">{{ partial "label" (dict "key" .Name) }}</a>{{ .Post }}{{ if .HasChildren -}}
 					<menu>
 						{{- range .Children -}}
-							<li><a href="{{ .URL }}">{{ .Pre }}{{ (i18n .Name) }}{{ .Post }}</a></li>
+							<li><a href="{{ .URL }}">{{ .Pre }}{{ partial "label" (dict "key" .Name) }}{{ .Post }}</a></li>
 						{{- end -}}
 					</menu>
 				{{- end -}}</li>

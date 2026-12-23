@@ -1,0 +1,18 @@
+{{- /*
+  The label of a name that comes from the site: a tag, series, type, section
+  or menu entry. Its translation, else the title the page was given in its own
+  _index.md, else the name as written, so that it is never blank.
+
+  key    what to look up in i18n/
+  page   optional, the page the name stands for
+*/ -}}
+{{- $label := i18n .key -}}
+{{- /* what Hugo returns with enableMissingTranslationPlaceholders */ -}}
+{{- if or (not $label) (hasPrefix $label "[i18n]") -}}
+	{{- $label = string .key -}}
+	{{- with .page -}}
+		{{- /* without a file the title is made up from the name: "How-To" */ -}}
+		{{- $label = cond (not .File) .Name .LinkTitle -}}
+	{{- end -}}
+{{- end -}}
+{{- return $label -}}

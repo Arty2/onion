@@ -13,7 +13,7 @@
 		<summary>{{ (i18n "post-series") }}</summary>
 		{{ with .Params.series }}
 			<dl>{{- range $name := . }}
-				<dt>{{ i18n . }}</dt>
+				<dt>{{ partial "label" (dict "key" . "page" (site.GetPage (printf "/series/%s" .))) }}</dt>
 				{{- $series := index site.Taxonomies.series $name }}
 				{{- range $series.Pages.ByDate }}
 					<dd><a {{ if ne $.Permalink .Permalink }} href="{{ .Permalink }}"{{ end }}>{{ .Title }}</a></dd>

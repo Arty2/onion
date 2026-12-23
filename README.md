@@ -183,6 +183,23 @@ The shortcode walks `site.Taxonomies.tags` by default and renders one button per
 **Noscript fallback:** without JavaScript the bar still renders, with each taxon showing its post count (e.g. `tag (12)`). The reset button is hidden in this mode.
 
 
+## Labels and translations
+
+Tags, series, post types, section headings and footer menu entries are shown by the first of these that exists:
+
+1. **A translation** of the name in the site's own `i18n/<language>.yaml`. Section headings are looked up in lowercase. If the current language has none, Hugo uses the default language's, unless `enableMissingTranslationPlaceholders` is on.
+2. **The title of its page**, for names that have one, e.g. `content/tags/typography/_index.md`, or `_index.el.md` for Greek.
+3. **The name as written**, e.g. `typography`.
+
+```yaml
+# i18n/el.yaml
+typography:
+  other: Τυπογραφία
+```
+
+A missing label is never blank, and never shows Hugo's `[i18n]` placeholder. In a site's own templates, use `{{ partial "label" (dict "key" .Name "page" .) }}`.
+
+
 ## Image gallery
 
 ```hugo

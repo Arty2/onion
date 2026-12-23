@@ -5,7 +5,7 @@
 	{{ .RawContent | markdownify | safeHTML }}
 {{- else -}}
 	<p class="taxa">
-	{{- with .Page.Type }}<span class="taxon type" {{ with $.Page.Language }} hreflang="{{ . }}"{{ end }}{{ if not (in (i18n "lang") "[i18n]") }} lang="{{ i18n "lang" }}"{{ end }}>{{ i18n . }}</span>{{ end }}
+	{{- with .Page.Type }}<span class="taxon type" {{ with $.Page.Language }} hreflang="{{ . }}"{{ end }}{{ if not (in (i18n "lang") "[i18n]") }} lang="{{ i18n "lang" }}"{{ end }}>{{ partial "label" (dict "key" .) }}</span>{{ end }}
 	{{- if .Params.Tags -}}
 		{{ partial "tags-list" . }}
 	{{- end -}}
