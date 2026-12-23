@@ -39,12 +39,16 @@
 	{{- else -}}
 		{{ $.Store.Set "content" "no content" }}
 	{{- end -}}
+	{{- $tags := slice -}}
+	{{- range .Params.tags -}}
+		{{- $tags = $tags | append (partial "label" (dict "key" . "page" (site.GetPage (printf "/tags/%s" .)))) -}}
+	{{- end -}}
 	{{- $index = $index | append (dict
 		"title" ( .Title | plainify )
 		"id" (md5 .Permalink)
 		"url" .Permalink
-		"types" (i18n .Page.Type )
-		"tags" (apply .Params.tags "i18n" "." )
+		"types" (partial "label" (dict "key" .Page.Type))
+		"tags" $tags
 		"content_text" ($.Store.Get "content" | $.RenderString | plainify)
 		"date_created" ($.Store.Get "date_created")
 		"date_published" (.Date.Format "2006-01-02T15:04:05Z07:00")
