@@ -2382,7 +2382,11 @@ article h3 {
 	& .taxa { justify-content: center; }
 
 	& .taxon {
-		padding: 0.3em 0.6em 0.3em 0.6em;
+		/* flex, so the icon after the label can't stretch the line and push the
+		   text up; uneven padding, as capitals sit high in the font's line */
+		display: flex;
+		align-items: center;
+		padding: 0.44em 0.6em 0.36em 0.6em;
 		line-height: calc(var(--line-height) * var(--lmod));
 
 		border: solid 1.5px hsl(var(--text-color));
@@ -2396,9 +2400,6 @@ article h3 {
 
 		&::after {
 			content: '⨯';
-			display: inline-block;
-			position: relative;
-			top: 6%;
 			margin-inline-start: 0.3em;
 			line-height: 1;
 
