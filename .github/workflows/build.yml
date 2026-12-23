@@ -64,6 +64,9 @@ jobs:
       - name: Hugo module verify
         run: hugo mod verify
 
+      - name: Gallery requirements
+        run: python3 tools/check-gallery.py
+
       - name: HTML validate
         if: matrix.validate
         working-directory: exampleSite

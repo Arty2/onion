@@ -1,86 +1,157 @@
-# /onion
+# onion
 
-An experimental theme for the [Hugo](https://gohugo.io/) static site generator. See [heracl.es](https://heracl.es) for a live preview.
+**Onion** is a theme for [Hugo](https://gohugo.io/), a program that builds static websites. It is made for blogs and personal sites, and is built around text: articles are set in a book typeface, with notes and details in the margin. It works without any settings of its own, and pages can be read without JavaScript. Onion was created by [Heracles Papatheodorou](https://heracl.es/) and is free software under the [MIT License](./LICENSE.txt).
 
-► This README may lag features in `master`. Use a tagged release for production sites; breaking changes are routine between untagged commits.
+A [live demo](https://heracl.es/onion/) is available.
 
-
-## Design principles
-
-- **Plug & play.** Works with zero proprietary params — good Hugo defaults go a long way.
-- **Progressive enhancement** with single-purpose vanilla JavaScript. No framework, no build pipeline.
-- **Graceful degradation** for older browsers, without feature parity.
-- **No pre-processors. No external dependencies.**
-- **Multilingual first.** English and Greek bundled.
-- **Mobile first.** Two fluid, responsive breakpoints.
-- **Respect OS preferences.** Automatic light / dark scheme, automatic reduced motion.
-- **Privacy by design.** Everything is self-hosted; no cookies required.
+![An article in onion, with its details, a drawing and a note in the left margin](https://raw.githubusercontent.com/arty2/onion/master/images/screenshot.png)
 
 
-## Features
+## Capabilities
 
-- Extensive display options for post listings via the built-in `{{< articles-list >}}` shortcode.
-- Detailed, extensible page and post metadata. Automatic table of contents for long articles.
-- Sidenotes (marginalia) inspired by [Tufte CSS](https://edwardtufte.github.io/tufte-css/). Collapsible on mobile.
-- “Gadget” column providing a return-to-top button and theme toggle.
-- Abbreviations and external links show tooltips when `title=""` is set (and the text has at least one space).
-- Easily themable via [CSS custom properties](https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties).
-- Three bundled font stacks: serif (default), sans-serif, monospaced.
-- [Lazy menus](https://gohugo.io/templates/menu-templates/#section-menu-for-lazy-bloggers) (no nesting support yet).
-- “Hero” and listing images with responsive `srcset`, WebP conversion (Hugo Extended) and `fetchpriority="high"` on the LCP image.
-- Additional post types: `preformatted`, for poems, aphorisms, or code fragments.
-- Full-content RSS feed and JSON Feed 1.1.
-- Archives template, grouped by year.
-- Privacy-friendly social sharing.
-- Syntax highlighting.
-- Per-page custom CSS and JavaScript.
-- Social media icons in the footer (also available as a shortcode).
-- Open Graph and schema.org metadata.
-- Image galleries: grid, one by one, stacked pile, or contact sheet.
-- Disqus comments via the built-in Hugo template.
-- Google Analytics via the built-in Hugo template.
-- [Microformats](https://microformats.org/wiki/what-are-microformats)-friendly markup.
-- Native page prerender via [Speculation Rules](https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API).
-- Client-side search with [Fuse.js](https://fusejs.io/) (opt-in: set `showSearch` and add the `outputs` and `outputFormats` of [`config.default.toml`](./config.default.toml), which publish the `feed.json` it looks through).
+### Reading
+
+- **Margin notes.** Notes sit beside the text on wide screens and fold into it on narrow ones.
+- **Article details.** Each article can list its table of contents, series, dates, tags and license.
+- **Light and dark colors.** The theme follows the reader's device. A button switches between color schemes and remembers the choice.
+- **Reduced motion.** Animations are limited for readers whose device asks for it.
+- **Typefaces.** Serif, sans-serif and monospaced fonts are included, for Latin, Greek and Cyrillic.
+- **Printing.** Pages have a separate print layout.
+
+### Organizing
+
+- **Article lists.** Lists can be placed on any page and shown as text, cards or thumbnails.
+- **Tag filter.** Readers can narrow a list down to one or more tags.
+- **Archive.** One page lists every article by year.
+- **Search.** Articles can be searched in the browser, without a server. Search is off by default.
+- **Menus.** Header and footer menus are filled in automatically, or set by hand.
+- **Languages.** Pages link to their translations. The interface is available in English and Greek, and other languages can be added.
+
+### Images and media
+
+- **Galleries.** Images can be shown as a grid, one by one, as a pile, or as a contact sheet.
+- **Automatic sizes.** Large images are converted to WebP and offered in two sizes.
+- **Covers.** An article can have a cover image and a thumbnail.
+- **Image effects.** Images can blend into the page color or cast a shadow.
+- **Lightbox.** Linked images open enlarged on the same page.
+- **3D models and video.** Pages can show 3D models and Dailymotion videos.
+
+### Writing
+
+- **Article types.** Besides ordinary articles, there are types for reviews with a rating and book details, for preformatted text such as poems, and for short notes.
+- **Alerts.** Markdown alerts such as `> [!NOTE]` are supported.
+- **Code.** Code samples are highlighted.
+- **Repository content.** A README or other file can be included from GitHub, GitLab, Codeberg or Forgejo.
+- **Custom styles and scripts.** They can be added to the whole site or to a single page.
+
+### Publishing
+
+- **Feeds.** The theme makes RSS and [JSON Feed](https://www.jsonfeed.org/) files with a summary of each article.
+- **Metadata.** Pages carry Open Graph, schema.org and [microformats](https://microformats.org/) data for search engines and social networks.
+- **Sharing.** Share links are plain links, with no tracking scripts. They are off by default.
+- **Privacy.** Fonts and scripts are served from the site itself and no cookies are set. Dailymotion videos and Google Analytics, if used, contact other companies.
+- **Early loading.** Browsers that support it load a page shortly before the reader opens it.
 
 
-## Built-in shortcodes
+## Shortcodes
 
+Shortcodes are short commands that add something to a page written in Markdown.
+
+| Shortcode | Adds |
+| --- | --- |
+| `articles-list` | A [list of articles](#article-listing-modifiers) |
+| `articles-filter` | [Buttons that filter a list](#article-filter) by tag |
+| `figure` | An image with a caption |
+| `gallery` | An [image gallery](#image-gallery) |
+| `marginalia` | A margin note |
+| `section` | A section with its own class or style |
+| `include` | The content of another page or file |
+| `forge-content` | A [file from a code repository](#forge-content) |
+| `files-list` | Links to the files in a folder |
+| `model-viewer` | A 3D model |
+| `dailymotion` | A Dailymotion video |
+| `menu-social` | Links to social media profiles |
+| `simple-signup` | A newsletter sign-up form |
+
+
+## Installation
+
+Onion needs Hugo 0.158 or newer. Versions before 0.171 must be the Extended edition, which can convert images to WebP. The theme can be installed in any of three ways.
+
+### As a Hugo Module (recommended)
+
+```sh
+hugo mod init github.com/you/your-site
+hugo mod get github.com/arty2/onion@v0.1.0
 ```
-articles-filter    articles-list      figure            files-list
-forge-content      gallery            include           marginalia
-menu-social        model-viewer       section           simple-signup
-dailymotion
+
+Then in `hugo.toml`:
+
+```toml
+theme = ["github.com/arty2/onion"]
 ```
+
+Update to a newer minor with `hugo mod get -u github.com/arty2/onion@v0.X.Y`. Pinning a minor (rather than `@latest`) gives reproducible builds; see [RELEASING.md](./RELEASING.md) for the v0.x.x versioning policy.
+
+### As a Git submodule
+
+```sh
+cd themes
+git submodule add https://github.com/arty2/onion
+```
+
+Update with:
+
+```sh
+git submodule update --remote themes/onion
+```
+
+### As a Git subtree
+
+```sh
+git remote add onion https://github.com/arty2/onion.git
+git subtree add --prefix=themes/onion onion master --squash
+```
+
+Update with:
+
+```sh
+git subtree pull --prefix=themes/onion onion master --squash
+```
+
+Windows users will find `.bat` helpers for the two Git-based workflows in [`tools/`](./tools/).
+
+With a submodule or subtree, set `theme = "onion"` in the site configuration.
+
+
+## Example site
+
+The [`exampleSite`](./exampleSite/) folder holds a small site that shows each feature:
+
+```sh
+cd exampleSite
+hugo server
+```
+
+
+## Site configuration
+
+No setting is required beyond the theme itself. [`config.default.toml`](./config.default.toml) lists and explains the available settings. It can be copied into a site as `hugo.toml` and edited.
 
 
 ## Feature toggles
 
-A handful of features are togglable at site and/or page level via front-matter. Both the legacy `snake_case` and the more conventional `camelCase` form are accepted:
+These settings turn parts of the theme on or off:
 
 ```
 showToc           showMeta           showShare
-showComments      showGadgets        showLanguages
-showAuthor        showSocial         showSearch
+showGadgets       showLanguages      showAuthor
+showSocial        showSearch
 ```
 
-Set either form to `false` at site level to disable, or override per page in front-matter.
+All are on by default except `showShare` and `showSearch`. They are set under `params` in the site configuration. `showToc`, `showMeta` and `showShare` can also be set in the front matter of a page. The older `snake_case` names, such as `show_toc`, still work.
 
-
-## Migrating from another theme
-
-Onion's parameter names overlap with the conventions used by [PaperMod](https://adityatelange.github.io/hugo-PaperMod/), [Hextra](https://imfing.github.io/hextra/), [Stack](https://stack.jimmycai.com/), [Congo / Blowfish](https://blowfish.page/) and [Anatole](https://github.com/lxndrblz/anatole). Most keys can be pasted across; here are the ones worth knowing about:
-
-| Their key | onion equivalent |
-| --- | --- |
-| `params.images` (default OG image) | `params.images` — pass-through |
-| `params.mainSections` | `params.mainSections` — pass-through |
-| `params.dateFormat` / `params.DateFormat` | `params.dateFormat` |
-| `params.author` (object) | `params.author` — same shape (`name`, `email`, `image`, …) |
-| `params.socialIcons` (PaperMod) | `[[params.social]]` with `name` + `url` |
-| `params.ShowToc`, `params.ShowReadingTime`, etc. | `params.showToc`, etc. (camelCase) |
-| `params.defaultTheme = "dark"` (PaperMod) | `params.theme = "theme--default scheme--dark"` |
-| `params.colorScheme` (Congo) | `params.theme = "… scheme--dark"` (or omit for OS-driven) |
+Search also needs the `outputs` and `outputFormats` settings of [`config.default.toml`](./config.default.toml), which publish the `feed.json` file it reads.
 
 
 ## Theming
@@ -115,6 +186,65 @@ The page is a CSS grid with named columns: `content`, `wide` (the text and a gut
 - `mod--font-local` — disables bundled webfonts; uses OS stacks
 
 Combine, e.g. `theme = "theme--peach scheme--dark mod--font-sans"`.
+
+
+## Customisation
+
+### CSS variables
+
+Every color, font stack, spacing unit, and typographic ratio is a CSS custom property declared on `:root` in `assets/styles/screen.css`. Override them in a site-level `static/styles/custom.css` or a page-level `custom.css` file in your content bundle.
+
+### Custom CSS
+
+Site-wide: `static/styles/custom.css`.
+Per page: drop a `custom.css` file next to your `index.md` in a page bundle — it is inlined.
+
+### Custom JavaScript
+
+Site-wide: `static/scripts/custom.js`.
+Per page: drop `custom.js` next to your `index.md`.
+
+### Favicon
+
+Add `static/favicon.png` or `static/favicon.ico`.
+
+
+## Post and page front-matter
+
+An image in the page's folder with `cover` in its file name becomes the cover, and one with `thumbnail` becomes the picture in lists. `featured` does both. The front matter can name other images.
+
+Standard Hugo front-matter supported: `title`, `tags`, `series`, `draft`, `description`, `summary`.
+
+Theme-specific front-matter:
+
+```yaml
+cover           # image at the top of the article
+thumbnail       # image in article lists
+featured        # both of the above
+show_meta
+show_toc
+show_share
+license
+rating          # 1–5
+dateRead
+dateCreated
+crosspost
+directURL       # override destination URL for the article
+Forge           # "host/owner/repo" — fetches license + last-pushed via API
+                # (github.com / gitlab.com / codeberg.org auto-detected)
+Github          # legacy: "org/repo" — still works, treated as github.com
+forge_platform  # required for unrecognised hosts: github | gitlab | forgejo
+forge_label     # override the display label (default: auto from host)
+publication:
+  title
+  subtitle
+  titleOriginal
+  author
+  publisher
+  published
+  pages
+  ISBN          # list
+```
 
 
 ## Article-listing modifiers
@@ -183,23 +313,6 @@ The shortcode walks `site.Taxonomies.tags` by default and renders one button per
 **Noscript fallback:** without JavaScript the bar still renders, with each taxon showing its post count (e.g. `tag (12)`). The reset button is hidden in this mode.
 
 
-## Labels and translations
-
-Tags, series, post types, section headings and footer menu entries are shown by the first of these that exists:
-
-1. **A translation** of the name in the site's own `i18n/<language>.yaml`. Section headings are looked up in lowercase. If the current language has none, Hugo uses the default language's, unless `enableMissingTranslationPlaceholders` is on.
-2. **The title of its page**, for names that have one, e.g. `content/tags/typography/_index.md`, or `_index.el.md` for Greek.
-3. **The name as written**, e.g. `typography`.
-
-```yaml
-# i18n/el.yaml
-typography:
-  other: Τυπογραφία
-```
-
-A missing label is never blank, and never shows Hugo's `[i18n]` placeholder. In a site's own templates, use `{{ partial "label" (dict "key" .Name "page" .) }}`.
-
-
 ## Image gallery
 
 ```hugo
@@ -243,7 +356,7 @@ The `{{< include >}}` shortcode inlines content as-is and does NOT process `#fra
 
 ## Forge content
 
-`{{< forge-content >}}` fetches a README (or any file) from a public GitHub / GitLab / Forgejo / Codeberg repo at build time and inlines its rendered Markdown. It supersedes the legacy `github-content` shortcode (removed in this release); migrate by changing the shortcode name and prefixing the host to `repository`.
+`{{< forge-content >}}` fetches a README (or any file) from a public GitHub / GitLab / Forgejo / Codeberg repo at build time and inlines its rendered Markdown.
 
 ```hugo
 {{< forge-content repository="github.com/owner/repo"     branch="main" >}}
@@ -268,130 +381,37 @@ The `{{< include >}}` shortcode inlines content as-is and does NOT process `#fra
 This is a denylist, not a strict GFM allowlist. For most READMEs it's sufficient; for syndicating content from attacker-controlled repositories, run a dedicated sanitiser as a build step.
 
 
-## Installation
+## Labels and translations
 
-The theme works on **Hugo ≥ 0.158** (before 0.171, use the Extended edition: the theme converts images to WebP). Pick one install path:
+Tags, series, post types, section headings and footer menu entries are shown by the first of these that exists:
 
-### As a Hugo Module (recommended)
-
-```sh
-hugo mod init github.com/you/your-site
-hugo mod get github.com/arty2/onion@v0.1.0
-```
-
-Then in `hugo.toml`:
-
-```toml
-theme = ["github.com/arty2/onion"]
-```
-
-Update to a newer minor with `hugo mod get -u github.com/arty2/onion@v0.X.Y`. Pinning a minor (rather than `@latest`) gives reproducible builds; see [RELEASING.md](./RELEASING.md) for the v0.x.x versioning policy.
-
-### As a Git submodule
-
-```sh
-cd themes
-git submodule add https://github.com/arty2/onion
-```
-
-Update with:
-
-```sh
-git submodule update --remote themes/onion
-```
-
-### As a Git subtree
-
-```sh
-git remote add onion https://github.com/arty2/onion.git
-git subtree add --prefix=themes/onion onion master --squash
-```
-
-Update with:
-
-```sh
-git subtree pull --prefix=themes/onion onion master --squash
-```
-
-Windows users will find `.bat` helpers for the two Git-based workflows in [`tools/`](./tools/).
-
-In every case set `theme = "onion"` in your site's config (or use the module path as shown above) and you're done.
-
-
-## Example site
-
-An `exampleSite/` is bundled with the theme. To develop against a real build:
-
-```sh
-cd exampleSite
-hugo server
-```
-
-It uses `themesDir = "../.."` so the repo's working copy is the theme. CI builds the same site on every push via [`.github/workflows/build.yml`](./.github/workflows/build.yml).
-
-
-## Site configuration
-
-A fully-annotated starting point lives at [`config.default.toml`](./config.default.toml). Copy it into your site root, rename to `hugo.toml`, and edit. The example site's [`hugo.toml`](./exampleSite/hugo.toml) is a trimmed-down working version of the same.
-
-
-## Customisation
-
-### CSS variables
-
-Every color, font stack, spacing unit, and typographic ratio is a CSS custom property declared on `:root` in `assets/styles/screen.css`. Override them in a site-level `static/styles/custom.css` or a page-level `custom.css` file in your content bundle.
-
-### Custom CSS
-
-Site-wide: `static/styles/custom.css`.
-Per page: drop a `custom.css` file next to your `index.md` in a page bundle — it is inlined.
-
-### Custom JavaScript
-
-Site-wide: `static/scripts/custom.js`.
-Per page: drop `custom.js` next to your `index.md`.
-
-### Favicon
-
-Add `static/favicon.png` or `static/favicon.ico`.
-
-
-## Post and page front-matter
-
-Automatic hero/cover images: append `__cover` (two underscores) to an image's filename inside a page bundle and it's picked up as the cover.
-
-Standard Hugo front-matter supported: `title`, `tags`, `series`, `draft`, `description`, `summary`.
-
-Theme-specific front-matter:
+1. **A translation** of the name in the site's own `i18n/<language>.yaml`. Section headings are looked up in lowercase. If the current language has none, Hugo uses the default language's, unless `enableMissingTranslationPlaceholders` is on.
+2. **The title of its page**, for names that have one, e.g. `content/tags/typography/_index.md`, or `_index.el.md` for Greek.
+3. **The name as written**, e.g. `typography`.
 
 ```yaml
-cover
-cover_listing
-show_comments
-show_meta
-show_toc
-show_share
-license
-rating          # 1–5
-dateRead
-dateCreated
-crosspost
-directURL       # override destination URL for the article
-Forge           # "host/owner/repo" — fetches license + last-pushed via API
-                # (github.com / gitlab.com / codeberg.org auto-detected)
-Github          # legacy: "org/repo" — still works, treated as github.com
-forge_platform  # required for unrecognised hosts: github | gitlab | forgejo
-forge_label     # override the display label (default: auto from host)
-publication:
-  title
-  subtitle
-  titleOriginal
-  author
-  publisher
-  published
-  pages
-  ISBN          # list
+# i18n/el.yaml
+typography:
+  other: Τυπογραφία
 ```
+
+A missing label is never blank, and never shows Hugo's `[i18n]` placeholder. In a site's own templates, use `{{ partial "label" (dict "key" .Name "page" .) }}`.
+
+
+## Migrating from another theme
+
+Onion shares many setting names with [PaperMod](https://adityatelange.github.io/hugo-PaperMod/), [Hextra](https://imfing.github.io/hextra/), [Stack](https://stack.jimmycai.com/), [Congo / Blowfish](https://blowfish.page/) and [Anatole](https://github.com/lxndrblz/anatole). The main ones are:
+
+| Their key | onion equivalent |
+| --- | --- |
+| `params.images` (default OG image) | the same |
+| `params.mainSections` | the same |
+| `params.dateFormat` / `params.DateFormat` | `params.dateFormat` |
+| `params.author` (object) | `params.author` — same shape (`name`, `email`, `image`, …) |
+| `params.socialIcons` (PaperMod) | `[[params.social]]` with `name` + `url` |
+| `params.ShowToc`, `params.ShowReadingTime`, etc. | `params.showToc`, etc. (camelCase) |
+| `params.defaultTheme = "dark"` (PaperMod) | `params.theme = "theme--default scheme--dark"` |
+| `params.colorScheme` (Congo) | `params.theme = "… scheme--dark"` (or omit for OS-driven) |
 
 
 ## Bundled webfonts
@@ -406,7 +426,7 @@ All fonts include Latin, Greek and Cyrillic ranges, and are served as WOFF2 only
 
 ## Bundled JavaScript
 
-No core functionality depends on JavaScript being enabled; every JS feature has a `<noscript>` fallback or simply no-ops. All scripts are self-hosted inside the theme; there is no build step.
+Pages can be read without JavaScript; scripts only add to them. All of them are part of the theme.
 
 | Script | Purpose | Load strategy |
 | --- | --- | --- |
@@ -419,15 +439,6 @@ No core functionality depends on JavaScript being enabled; every JS feature has 
 Prefetch/prerender is delegated to the browser via [Speculation Rules](https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API) — no JavaScript required.
 
 
-## Development
-
-- `cd exampleSite && hugo server` for local preview.
-- CI (`.github/workflows/build.yml`) builds the example site on every push against two Hugo versions (a pinned reproducible one and `latest`) and runs `html-validate` plus a deprecation grep against the output.
-- Minimum supported Hugo: **0.158.0** (for `hugo.Sites` and the `locale` / `label` language settings). Bumped here whenever the theme relies on a newer template feature.
-
-Releases follow [`RELEASING.md`](./RELEASING.md): tag `v0.X.Y`, push the tag, and the Go module proxy serves it as `hugo mod get github.com/arty2/onion@v0.X.Y`. See [`CHANGELOG.md`](./CHANGELOG.md) for the catalogue of pre-policy v1/v2/v3 releases retired during the move to permanent v0.x.x versioning.
-
-
 * * *
 
-© 2018–2026 [Heracles Papatheodorou](http://heracl.es) a.k.a. [@heracles](https://www.mastodon.social/@heracles). [MIT Licence](./LICENSE.txt).
+© 2018–2026 [Heracles Papatheodorou](https://heracl.es) a.k.a. [@heracles](https://www.mastodon.social/@heracles). [MIT Licence](./LICENSE.txt). Changes are listed in the [changelog](./CHANGELOG.md).

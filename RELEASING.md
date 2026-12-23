@@ -35,9 +35,33 @@ The first release under this policy is `v0.1.0`. The retired pre-policy tags (v1
 - `cd exampleSite && hugo --gc --minify` builds clean.
 - `hugo mod verify` exits 0.
 - CI is green on `master` (matrix: pinned + latest Hugo).
-- `images/screenshot.png` and `images/tn.png` exist at the required
-  dimensions (1500x1000 and 900x600). Regenerate via `tools/screenshot.sh`.
+- `python3 tools/check-gallery.py` passes.
+- `images/` still shows the theme as it looks. Regenerate via `tools/screenshot.sh`.
 - Bump `min_version` in `theme.toml` if the release relies on a newer Hugo
   template feature.
 
 Tagging itself is a manual step; CI does not auto-tag.
+
+## Listing on themes.gohugo.io
+
+The [gallery](https://github.com/gohugoio/hugoThemesSiteBuilder#readme) builds
+its page from the newest release, not from `master`. Items marked *(tested)*
+are checked by `tools/check-gallery.py`.
+
+- [x] `theme.toml` has a name, license, description, links, tags and author *(tested)*
+- [x] A Hugo config file states the lowest supported version, the same as `theme.toml` and CI *(tested)*
+- [x] The theme has an open source license *(tested)*
+- [x] `images/screenshot.png` is at least 1500×1000 and `images/tn.png` at least 900×600, both 3:2 *(tested)*
+- [x] The README is in English, its images use absolute addresses and its links work *(tested)*
+- [x] Every shortcode is listed in the README *(tested)*
+- [x] A new site that sets nothing but the theme builds without warnings *(tested)*
+- [x] The `demosite` address in `theme.toml` opens
+- [ ] `v0.1.0` is tagged and pushed. Without a `v0` tag, Go picks `v2.3.0`, which has no screenshot
+- [ ] `go list -m github.com/arty2/onion@latest` answers `v0.1.0`
+- [ ] `github.com/arty2/onion` is added to `themes.txt` in a pull request to
+      [hugoThemesSiteBuilder](https://github.com/gohugoio/hugoThemesSiteBuilder),
+      in alphabetical order, with the message `Add theme onion`
+- [ ] The deploy preview of that pull request passes and shows the screenshot
+
+Once listed, tag a release at least once a year: the gallery warns about older
+themes and removes them after 18 months. Never delete a tag it has used.
