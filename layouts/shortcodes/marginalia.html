@@ -1,5 +1,6 @@
 {{- $class := (.Get "class") -}}
 {{- $title := (.Get "title") -}}
 <aside class="marginalia{{ with $class }} {{ . }}{{ end }}" title="{{ with $title }}{{ . }}{{ end }}">
-	{{ .Inner | strings.TrimSpace | markdownify  | safeHTML }}
+	{{- /* not markdownify, which does not know the page and its images */}}
+	{{ .Inner | strings.TrimSpace | .Page.RenderString }}
 </aside>

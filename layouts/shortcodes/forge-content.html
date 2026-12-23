@@ -258,12 +258,18 @@
          link pass below skips them (this matters for `[![alt](img)](url)`). */ -}}
   {{- $content = replaceRE `(!\[[^\]]*\]\()\s*(?:\./|/)?([^)\s#:?/][^)\s:]*)([)\s#?])` (printf "${1}%s${2}${3}" $rawBase) $content -}}
   {{- $content = replaceRE `(\]\()\s*(?:\./|/)?([^)\s#:?/][^)\s:]*)([)\s#?])` (printf "${1}%s${2}${3}" $blobBase) $content -}}
-  {{- /* Raw HTML images too (a README sizing or centering one), but
-         only `./` paths: a bare relative src is ambiguous between the
-         repo and this page, so the author marks which one is meant.
-         Same rule for `href`. */ -}}
+  {{- /* Raw HTML images too (a README sizing or centering one). `./`
+         always means the repo; a bare src does unless this page has a
+         file by that name. A bare `href` is left alone. */ -}}
   {{- $content = replace $content `src="./` (printf `src="%s` $rawBase) -}}
   {{- $content = replace $content `src='./` (printf `src='%s` $rawBase) -}}
+  {{- range findRESubmatch `<img\b[^>]*?\ssrc=(["'])([^"'#?:/.][^"':]*)["']` $content -}}
+    {{- $quote := index . 1 -}}
+    {{- $file := index . 2 -}}
+    {{- if not ($.Page.Resources.Get $file) -}}
+      {{- $content = replace $content (print "src=" $quote $file $quote) (print "src=" $quote $rawBase $file $quote) -}}
+    {{- end -}}
+  {{- end -}}
   {{- $content = replace $content `href="./` (printf `href="%s` $blobBase) -}}
   {{- $content = replace $content `href='./` (printf `href='%s` $blobBase) -}}
 
