@@ -18,7 +18,8 @@ and exits cleanly if not.
 | `pull-theme-subtree.bat`     | Update the theme when installed as a subtree.     |
 | `push-theme-subtree.bat`     | Push local theme changes back upstream (subtree). |
 | `subset-fonts.sh`            | Split the text fonts by script into `static/fonts`. |
-| `screenshot.sh`              | Capture `images/screenshot.png` (1500x1000) and `images/tn.png` (900x600) via Playwright. Required dimensions for Hugo Themes gallery submission. |
+| `screenshot.sh`              | Capture `images/screenshot.png` and `images/tn.png` from the example site. |
+| `check-gallery.py`           | Check what themes.gohugo.io asks of a theme, and that a site with no settings builds. CI runs it. |
 
 ## Third-party content
 

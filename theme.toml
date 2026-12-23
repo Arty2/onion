@@ -1,10 +1,11 @@
 name = "onion"
 license = "MIT"
 licenselink = "https://github.com/arty2/onion/blob/master/LICENSE.txt"
-description = "Plug-and-play, progressively-enhanced, mobile-first Hugo theme with multilingual support, sidenotes, automatic light/dark mode and a self-hosted privacy-first toolkit."
-homepage = "https://heracl.es/onion/"
+description = "A typographic theme for blogs and personal sites, with margin notes, image galleries, light and dark colors, and several languages. Everything is self-hosted."
+homepage = "https://github.com/arty2/onion"
 demosite = "https://heracl.es/onion/"
-tags = ["blog", "responsive", "minimal", "dark", "light", "multilingual", "accessibility", "typography", "marginalia", "rss"]
+# The gallery only shows tags it knows: here, the ones up to "multilingual".
+tags = ["blog", "personal", "minimal", "archive", "gallery", "dark", "light", "multilingual", "responsive", "accessibility", "typography", "marginalia", "rss"]
 features = ["responsive", "light-dark", "multilingual", "marginalia", "syntax-highlighting", "rss", "json-feed", "microformats", "open-graph"]
 min_version = "0.158.0"
 

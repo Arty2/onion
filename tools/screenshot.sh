@@ -1,30 +1,25 @@
 #!/usr/bin/env bash
-# Capture screenshot.png (1500x1000) and tn.png (900x600) via Playwright.
-# Usage:
-#   tools/screenshot.sh                   # captures from http://localhost:1313/
-#   tools/screenshot.sh https://your.url  # captures from a deployed URL
+# Capture images/screenshot.png (1500x1000) and images/tn.png (900x600), the
+# sizes themes.gohugo.io asks for.
+# Usage, with `cd exampleSite && hugo server` running:
+#   tools/screenshot.sh
+#   tools/screenshot.sh https://your.url/page/
 #
-# Run after `cd exampleSite && hugo server` is up, or against the live site.
-# Required for Hugo Themes gallery submission.
+# Needs ImageMagick. If Playwright has no browser yet, run
+# `npx playwright@1 install chromium` first.
 
 set -eu
 
-URL="${1:-http://localhost:1313/}"
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-OUT="$ROOT/images"
-
-mkdir -p "$OUT"
-
-npx --yes playwright@1 install --with-deps chromium >/dev/null
+URL="${1:-http://localhost:1313/posts/the-onion/}"
+OUT="$(cd "$(dirname "$0")/.." && pwd)/images"
 
 npx --yes playwright@1 screenshot \
     --viewport-size=1500,1000 \
-    --full-page=false \
+    --color-scheme=light \
+    --wait-for-timeout=1000 \
     "$URL" "$OUT/screenshot.png"
 
-npx --yes playwright@1 screenshot \
-    --viewport-size=900,600 \
-    --full-page=false \
-    "$URL" "$OUT/tn.png"
+# Scaled down, not captured at 900x600: that width has no margin notes.
+convert "$OUT/screenshot.png" -resize 900x600 -strip "$OUT/tn.png"
 
 echo "Wrote $OUT/screenshot.png and $OUT/tn.png"

@@ -8,6 +8,9 @@ theme                  = "onion"
 # tell it to look for the theme one directory up.
 themesDir = "../.."
 
+# The theme's own images/ is not published; this serves the screenshot below.
+staticDir = ["static", "../images"]
+
 enableRobotsTXT = true
 
 [taxonomies]
@@ -19,7 +22,7 @@ enableRobotsTXT = true
 
 [params]
   description   = "Example site for the onion Hugo theme."
-  images        = ["images/screenshot.png"]
+  images        = ["screenshot.png"]
   mainSections  = ["posts"]
   dateFormat    = "2006-01-02"
 

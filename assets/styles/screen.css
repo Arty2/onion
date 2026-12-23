@@ -1694,7 +1694,6 @@ header aside,
 
 :is(.marginalia, .entry-content aside):hover {
 	max-height: 2000px; /* 100% or auto cannot be animated */
-	z-index: 101;
 	transition-delay: 0s;
 
 	border-color: transparent;
@@ -1744,7 +1743,12 @@ header aside,
 
 		position: absolute;
 		inset-inline-end: calc(100% - var(--margin-width));
-		translate: 0 var(--note-shift, 0); /* clears the details, see onion.js */
+		/* Clears the details, see onion.js. Not `translate`, nor a z-index:
+		   either would keep `#blend` images from blending with the page. */
+		margin-top: calc(var(--baseline) + var(--note-shift, 0px));
+	}
+	.entry-content > :is(.marginalia, aside):first-child {
+		margin-top: var(--note-shift, 0px);
 	}
 
 	.mod--fullwidth :is(.marginalia:not(.secret), .entry-content aside:not(.secret)) {
