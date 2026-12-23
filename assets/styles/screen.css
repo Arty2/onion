@@ -2382,11 +2382,11 @@ article h3 {
 	& .taxa { justify-content: center; }
 
 	& .taxon {
-		/* flex, so the icon after the label can't stretch the line and push the
-		   text up; uneven padding, as capitals sit high in the font's line */
+		/* label and icon share a baseline, so they round to the same pixel;
+		   uneven padding, as capitals sit high in the font's line */
 		display: flex;
-		align-items: center;
-		padding: 0.44em 0.6em 0.36em 0.6em;
+		align-items: baseline;
+		padding: 0.47em 0.6em 0.33em 0.6em;
 		line-height: calc(var(--line-height) * var(--lmod));
 
 		border: solid 1.5px hsl(var(--text-color));
@@ -2401,7 +2401,8 @@ article h3 {
 		&::after {
 			content: '⨯';
 			margin-inline-start: 0.3em;
-			line-height: 1;
+			line-height: 0; /* or the icon's font stretches the line */
+			transform: translateY(0.1em); /* icons sit higher than capitals */
 
 			color: hsl(var(--text-color) / 0);
 			text-decoration: none !important;
@@ -2422,6 +2423,8 @@ article h3 {
 
 		& .taxon::after {
 			content: '(' attr(data-count) ')';
+			--font-icons: var(--font-mono); /* the font itself is set !important */
+			transform: none;
 			color: inherit;
 		}
 	}
