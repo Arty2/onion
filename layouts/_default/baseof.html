@@ -7,18 +7,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 {{ partial "head" . }}
 <script>
-const themes = ['scheme--dark','scheme--light','theme--peach scheme--dark','theme--peach scheme--light','theme--retro scheme--dark','theme--retro scheme--light'];
-let theme;
-try { theme = localStorage.getItem('theme'); } catch (e) { /* Safari Private Mode throws on localStorage access */ }
 const root = document.documentElement;
-if (themes.includes(theme)) {
-	root.classList.remove('scheme--dark', 'scheme--light');
-	root.classList.add(...theme.split(' '));
-} else {
-	// Nothing chosen yet: the stylesheet follows the site's scheme or else the
-	// device. Only note which one that is, for the theme button to go on from.
+let themes, theme;
+{ // a block, to keep the other names from clashing with a page's custom.js
+	// Nothing chosen yet: the stylesheet follows the site's scheme or else the device.
 	const dark = root.classList.contains('scheme--dark') || (!root.classList.contains('scheme--light') && matchMedia('(prefers-color-scheme: dark)').matches);
-	theme = dark ? 'scheme--dark' : 'scheme--light';
+	// Each palette starts with the scheme the reader came with, so that the first
+	// tap of the theme button swaps the scheme and no step shows twice.
+	themes = ['theme--default', 'theme--peach', 'theme--retro'].flatMap(palette =>
+		(dark ? ['scheme--dark', 'scheme--light'] : ['scheme--light', 'scheme--dark']).map(scheme => palette + ' ' + scheme));
+	// The palette of the page or else of the site; only a page's own outranks the reader's.
+	const pagePalette = {{ index (findRE `theme--(?:default|peach|retro)\b` (print (or .Params.Theme ""))) 0 | default "" }};
+	const palette = pagePalette || {{ index (findRE `theme--(?:default|peach|retro)\b` $siteTheme) 0 | default "theme--default" }};
+	try { theme = localStorage.getItem('theme') || ''; } catch (e) { theme = ''; /* Safari Private Mode throws on localStorage access */ }
+	const chosen = theme.match(/scheme--(?:dark|light)$/);
+	// Choices saved by older versions may name a scheme alone.
+	if (chosen && (pagePalette || !themes.includes(theme))) theme = palette + ' ' + chosen[0];
+	if (chosen) {
+		root.classList.remove(...themes.join(' ').split(' '));
+		root.classList.add(...theme.split(' '));
+	} else {
+		// Only note what shows, for the theme button to go on from.
+		theme = palette + (dark ? ' scheme--dark' : ' scheme--light');
+	}
 }
 </script>
 </head>
