@@ -1625,7 +1625,7 @@ body > header .menu {
 	& #scroller {
 		display: inline-block;
 		position: absolute;
-		bottom: var(--gutter);
+		bottom: calc(var(--icon-size) * 2); /* clear of #themer, or it takes its taps */
 
 		& > span {
 			opacity: 0;

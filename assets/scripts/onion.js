@@ -111,22 +111,17 @@ Gadget #themer behavior
 	if (typeof themes === 'undefined' || themes.length === 0 || !themer) return;
 
 	themer.classList.remove('hidden');
-	const icurrInit = themes.indexOf(theme) === -1 ? 0 : themes.indexOf(theme);
-	const inextInit = icurrInit === themes.length - 1 ? 0 : icurrInit + 1;
-	document.querySelector('#themer > span').classList.add(...themes[inextInit].split(' '));
+	const preview = themer.querySelector('span');
+	const next = function() { return themes[(themes.indexOf(theme) + 1) % themes.length]; };
+	preview.className = next();
 
 	themer.onclick = function(event) {
-		const icurr = themes.indexOf(theme) === -1 ? 0 : themes.indexOf(theme);
-		const inext = icurr === themes.length - 1 ? 0 : icurr + 1;
-		const iaftr = inext === themes.length - 1 ? 0 : inext + 1;
-
-		document.documentElement.classList.remove(...theme.split(' '));
-		document.documentElement.classList.remove(...themes[icurr].split(' '));
-		document.documentElement.classList.add(...themes[inext].split(' '));
-		document.querySelector('#themer > span').classList.remove(...themes[inext].split(' '));
-		document.querySelector('#themer > span').classList.add(...themes[iaftr].split(' '));
-		try { localStorage.setItem('theme', themes[inext]); } catch (e) { /* Safari Private Mode throws on localStorage access */ }
-		theme = themes[inext];
+		theme = next();
+		// Every palette goes, the site's own too, or it would show through.
+		document.documentElement.classList.remove(...themes.join(' ').split(' '));
+		document.documentElement.classList.add(...theme.split(' '));
+		preview.className = next();
+		try { localStorage.setItem('theme', theme); } catch (e) { /* Safari Private Mode throws on localStorage access */ }
 		event.preventDefault();
 	};
 })();
