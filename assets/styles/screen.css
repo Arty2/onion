@@ -1591,6 +1591,11 @@ body > header .menu {
 		position: none;
 	}
 
+	& .icon:focus { /* as thin as the strokes of the icons */
+		outline-width: 1px;
+		outline-offset: -1px;
+	}
+
 	& .icon > span {
 		display: block;
 		height: 100%;
