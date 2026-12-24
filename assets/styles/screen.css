@@ -2334,7 +2334,9 @@ article h3 {
 
 	&:first-child { margin-inline-start: 0; }
 
-	&:hover,
+	/* a filter tag just switched off stays hovered, on touch until the next tap,
+	   and would still look selected; :where() keeps :active winning */
+	&:hover:not(:where([data-active='false']:focus)),
 	&[data-active='true'] {
 		background: hsl(var(--text-color));
 		border-color: hsl(var(--text-color));
@@ -2342,7 +2344,6 @@ article h3 {
 	}
 
 	&:focus                     { outline: 2px solid hsl(var(--accent-color)); }
-	&:hover                     { color: hsl(var(--page-color)); }
 	&[data-active='true']:focus { color: hsl(var(--page-color)); }
 
 	&:active {
