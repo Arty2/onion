@@ -372,6 +372,8 @@ The `{{< include >}}` shortcode inlines content as-is and does NOT process `#fra
 | `platform`   | auto-detect  | `github` / `gitlab` / `forgejo`. Required for unrecognised hosts (e.g. self-hosted GitLab — also addable to `params.forgeContent.gitlabHosts`). |
 | `unsafe`     | `false`      | When `true`, allows inline `<svg>` / `<math>` from trusted sources. All other dangerous tags remain stripped regardless. |
 
+Relative links in the fetched file lead to the forge's file viewer. Links to the repository's own images lead to the image file instead, so they open in the lightbox.
+
 **Security.** Untrusted remote markdown passes through three filters before `markdownify`:
 
 1. **Hugo shortcode delimiters are neutralised** — `{{<`, `{{%`, `>}}`, `%}}` are replaced with full-width lookalikes (`｛｛`, `｝｝`) so a malicious README cannot inject server-side template directives.

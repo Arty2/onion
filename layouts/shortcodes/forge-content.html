@@ -272,6 +272,11 @@
   {{- end -}}
   {{- $content = replace $content `href="./` (printf `href="%s` $blobBase) -}}
   {{- $content = replace $content `href='./` (printf `href='%s` $blobBase) -}}
+  {{- /* Links to this repo's images want the file itself, not the viewer's
+         HTML page around it: the lightbox can only open an image. Same
+         extensions as in onion.js. */ -}}
+  {{- $imageLinkRE := printf `(\]\(\s*|\shref=["'])%s(/-)?/(?:blob|src)/([^\s"')?#]+\.(?i:jpe?g|png|gif|webp|avif))(["')\s])` $webURL -}}
+  {{- $content = replaceRE $imageLinkRE (printf "${1}%s${2}/raw/${3}${4}" $webURL) $content -}}
 
   {{- /* SECURITY 1/3: neutralise Hugo shortcode delimiters. */ -}}
   {{- $content = replace $content "{{<" "｛｛<" -}}
