@@ -27,6 +27,10 @@ main site using it and vendors it in `themes/onion` as a git subtree.
 - `cd exampleSite && hugo --gc --minify --printPathWarnings` — the build CI
   runs, on the oldest supported Hugo and the latest. Fix deprecation
   warnings. Failed GitHub fetches are expected offline.
+- No Hugo in a cloud session? The GitHub API lookup for releases is often
+  refused there, so fetch the release file directly and check it against
+  `hugo_<version>_checksums.txt` beside it:
+  `https://github.com/gohugoio/hugo/releases/download/v<version>/hugo_extended_<version>_linux-amd64.tar.gz`.
 
 `exampleSite/` is the test bed: show every new feature there.
 
